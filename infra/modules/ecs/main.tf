@@ -12,12 +12,12 @@ resource "aws_ecs_cluster" "cluster" {
 }
 
 resource "aws_ecs_task_definition" "task" {
-  family = var.task_definition_family
+  family                   = var.task_definition_family
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = var.task_definition_cpu
   memory                   = var.task_definition_memory
-  execution_role_arn = var.execution_role_arn
+  execution_role_arn       = var.execution_role_arn
   container_definitions = jsonencode([
     {
       name      = var.task_definition_name
@@ -31,9 +31,9 @@ resource "aws_ecs_task_definition" "task" {
     }
   ])
 
-    tags = {
-        Name = var.task_definition_name
-    }
+  tags = {
+    Name = var.task_definition_name
+  }
 }
 
 resource "aws_ecs_service" "ecs" {
@@ -41,7 +41,7 @@ resource "aws_ecs_service" "ecs" {
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.task.arn
   desired_count   = var.service_desired_count
-  launch_type = "FARGATE"
+  launch_type     = "FARGATE"
 
 
   load_balancer {
@@ -51,9 +51,9 @@ resource "aws_ecs_service" "ecs" {
   }
 
   network_configuration {
-        assign_public_ip = false
-        security_groups = var.security_groups
-        subnets = var.subnet_ids
-    }
+    assign_public_ip = false
+    security_groups  = var.security_groups
+    subnets          = var.subnet_ids
+  }
 
 }

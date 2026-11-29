@@ -38,3 +38,22 @@ variable "validation_method" {
   description = "Method to validate ACM certificate"
 }
 
+variable "task_definition_cpu" {
+  type        = string
+  description = "Total CPU units allocated to the ECS task"
+}
+
+variable "task_definition_memory" {
+  type        = string
+  description = "Total memory allocated to the ECS task in MiB"
+}
+
+variable "task_definition_container_port" {
+  type        = number
+  description = "Port on which the container listens"
+}
+
+variable "service_desired_count" {
+  type        = number
+  description = "Desired number of running ECS tasks"
+}

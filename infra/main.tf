@@ -56,9 +56,34 @@ module "acm" {
   acm_certificate_name = local.certificate_name
 
   zone_name = local.zone_name
-
-
 }
+
+module "iam" {
+  source    = "./modules/iam"
+  role_name = local.role_name
+}
+
+module "ecs" {
+  source = "./modules/ecs"
+
+  ecs_cluster_name               = local.ecs_cluster_name
+  task_definition_family         = local.task_definition_family
+  task_definition_name           = local.task_definition_name
+  task_definition_image          = "${module.ecr.ecr_repo_url}:latest"
+  task_definition_cpu            = var.task_definition_cpu
+  task_definition_memory         = var.task_definition_memory
+  task_definition_container_port = var.task_definition_container_port
+  execution_role_arn             = module.iam.execution_role_arn
+  service_name                   = local.service_name
+  service_desired_count          = var.service_desired_count
+  target_group_arn               = module.alb.target_group_arn
+  security_groups                = [module.security_groups.ecs_security_group_id]
+  subnet_ids                     = module.vpc.private_subnet_ids
+
+  depends_on = [module.alb]
+}
+
+
 
 output "name_servers" {
   description = "Route 53 nameservers for Cloudflare delegation"
