@@ -12,7 +12,7 @@ resource "aws_ecs_cluster" "cluster" {
 }
 
 resource "aws_ecs_task_definition" "task" {
-  family = var.task_definition_name
+  family = var.task_definition_family
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = var.task_definition_cpu
@@ -40,23 +40,20 @@ resource "aws_ecs_service" "ecs" {
   name            = var.service_name
   cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.task.arn
-  desired_count   = 3
-  iam_role        = aws_iam_role.foo.arn
-  depends_on      = [aws_iam_role_policy.foo]
+  desired_count   = var.service_desired_count
+  launch_type = "FARGATE"
 
-  ordered_placement_strategy {
-    type  = "binpack"
-    field = "cpu"
-  }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.foo.arn
-    container_name   = "mongo"
-    container_port   = 8080
+    target_group_arn = var.target_group_arn
+    container_name   = var.task_definition_name
+    container_port   = var.task_definition_container_port
   }
 
-  placement_constraints {
-    type       = "memberOf"
-    expression = "attribute:ecs.availability-zone in [us-west-2a, us-west-2b]"
-  }
+  network_configuration {
+        assign_public_ip = false
+        security_groups = var.security_groups
+        subnets = var.subnet_ids
+    }
+
 }

@@ -28,6 +28,11 @@ variable "task_definition_memory" {
     description = "Total Memory needed to present the container"
 }
 
+variable "task_definition_container_port" {
+    type = number
+    description = "Port on which the container listens for incoming traffic"
+}
+
 variable "execution_role_arn" {
     type = string
     description = "ARN of the task execution role"
@@ -39,7 +44,22 @@ variable "service_name" {
 }
 
 variable "service_desired_count" {
-    type = string
+    type = number 
     description = "Number of instances of the task definition to place and run"
+}
+
+variable "target_group_arn" {
+  type        = string
+  description = "ARN for the Target Group"
+}
+
+variable "subnet_ids" {
+  type        = list(string)
+  description = "List of private subnet IDs in which the ECS tasks are deployed"
+}
+
+variable "security_groups" {
+  type        = list(string)
+  description = "List of security group IDs associated with the ECS tasks"
 }
 

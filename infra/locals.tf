@@ -12,6 +12,10 @@ locals {
   target_group_name        = "${var.project_name}-target-group"
   certificate_name         = "${var.project_name}-acm-certificate"
   zone_name                = "${var.project_name}-zone"
+  ecs_cluster_name       = "${var.project_name}-cluster"
+  task_definition_family = "${var.project_name}-task"
+  task_definition_name   = "${var.project_name}-container"
+  service_name           = "${var.project_name}-service"
   public_subnet_names = [
     for az in var.availability_zones : "${var.project_name}-public-subnet-${az}"
   ]
