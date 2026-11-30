@@ -28,11 +28,7 @@ module "security_groups" {
   ecs_sg_name = local.ecs_sg_name
 }
 
-module "ecr" {
-  source = "./modules/ecr"
 
-  ecr_name = local.ecr_name
-}
 
 module "alb" {
   source = "./modules/alb"
@@ -69,7 +65,7 @@ module "ecs" {
   ecs_cluster_name               = local.ecs_cluster_name
   task_definition_family         = local.task_definition_family
   task_definition_name           = local.task_definition_name
-  task_definition_image          = "${module.ecr.ecr_repo_url}:latest"
+  task_definition_image          = "${data.aws_ecr_repository.service.repository_url}:${var.image_tag}"
   task_definition_cpu            = var.task_definition_cpu
   task_definition_memory         = var.task_definition_memory
   task_definition_container_port = var.task_definition_container_port

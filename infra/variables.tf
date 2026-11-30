@@ -57,3 +57,4 @@ variable "service_desired_count" {
   type        = number
   description = "Desired number of running ECS tasks"
 }
+
