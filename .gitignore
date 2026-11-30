@@ -32,5 +32,8 @@ dist-ssr
 *.tfstate.*
 *.tfvars
 *.tfplan
+*.tfvars.json
+.terraform.tfstate.lock.info
 crash.log
 crash.*.log
+
