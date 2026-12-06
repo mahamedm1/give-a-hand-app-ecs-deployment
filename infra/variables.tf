@@ -58,3 +58,8 @@ variable "service_desired_count" {
   description = "Desired number of running ECS tasks"
 }
 
+variable "image_tag" {
+  type        = string
+  description = "Tag of the Docker image in ECR to deploy"
+}
+
