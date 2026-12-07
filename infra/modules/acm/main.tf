@@ -2,6 +2,10 @@ resource "aws_acm_certificate" "certificate" {
   domain_name       = var.domain_name
   validation_method = var.validation_method
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = {
     Name = var.acm_certificate_name
   }
@@ -28,4 +32,3 @@ resource "aws_acm_certificate_validation" "validation" {
   certificate_arn         = aws_acm_certificate.certificate.arn
   validation_record_fqdns = [aws_route53_record.dns.fqdn]
 }
-
