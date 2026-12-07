@@ -67,7 +67,7 @@ const TaskCard = ({ task, toggleBookmark, currentUser, openChat, isActiveTask })
             <p>
               Posted by:{' '}
               {task.user_id ? (
-                <Link 
+                <Link
                   to={`/users/${task.user_id}`}
                   className="text-orange-500 hover:text-orange-700 hover:underline"
                 >

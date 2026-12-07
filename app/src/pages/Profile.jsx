@@ -53,7 +53,7 @@ function Profile() {
           if (profilePic) {
             profileData.profile_picture_url = profilePic;
           }
-          
+
           setProfile(profileData);
         }
 
@@ -94,7 +94,7 @@ function Profile() {
           .order('created_at', { ascending: false });
 
         if (postedTasksError) throw postedTasksError;
-          
+
         // Get active tasks where user is the recipient through a swap
         const { data: swapTasksData, error: swapTasksError } = await supabase
           .from('task_swaps')
@@ -152,24 +152,24 @@ function Profile() {
         const swappedTasks = swapTasksData?.reduce((acc, swap) => {
           const senderTask = swap.sender_task;
           const recipientTask = swap.recipient_task;
-        
+
           // Only include tasks that are not completed
-          if (senderTask.user_id !== user.id && 
-              !completedTaskIds.has(senderTask.id) && 
+          if (senderTask.user_id !== user.id &&
+              !completedTaskIds.has(senderTask.id) &&
               senderTask.status !== 'completed') {
             acc.push(senderTask);
-          } else if (recipientTask.user_id !== user.id && 
-                     !completedTaskIds.has(recipientTask.id) && 
+          } else if (recipientTask.user_id !== user.id &&
+                     !completedTaskIds.has(recipientTask.id) &&
                      recipientTask.status !== 'completed') {
             acc.push(recipientTask);
           }
-        
+
           return acc;
         }, []) || [];
-        
+
         // Filter out any tasks that might have been marked as completed
         // Also filter out tasks that are part of active swaps
-        const filteredPostedTasks = (postedTasksData || []).filter(task => 
+        const filteredPostedTasks = (postedTasksData || []).filter(task =>
           task.status !== 'completed' && !swappedTaskIds.has(task.id)
         );
 
@@ -202,13 +202,13 @@ function Profile() {
           .order('created_at', { ascending: false });
 
         if (completedTasksError) throw completedTasksError;
-        
+
         // Process completed tasks to ensure they have the correct user_id
         const processedCompletedTasks = completedTasksData?.map(item => ({
           ...item.tasks,
           task_owner_id: item.task_owner_id
         })) || [];
-        
+
         setCompletedTasks(processedCompletedTasks);
         setCompletedTasksCount(completedTasksData?.length || 0);
 
@@ -232,7 +232,7 @@ function Profile() {
 
     // Show a loading indicator or message
     setLoading(true);
-    
+
     try {
       // Validate file type and size
       if (!file.type.match('image.*')) {
@@ -240,7 +240,7 @@ function Profile() {
         setLoading(false);
         return;
       }
-      
+
       if (file.size > 5 * 1024 * 1024) {
         alert('File size should be less than 5MB');
         setLoading(false);
@@ -294,21 +294,21 @@ function Profile() {
 
   const deleteTask = async (taskId) => {
     if (!user) return;
-    
+
     try {
       const { error } = await supabase
         .from('tasks')
         .delete()
         .eq('id', taskId)
         .eq('user_id', user.id); // Ensure the user owns the task
-      
+
       if (error) throw error;
-      
+
       // Update local state by removing the deleted task
       setActiveTasks(currentTasks => currentTasks.filter(task => task.id !== taskId));
       setSavedTasks(currentTasks => currentTasks.filter(task => task.id !== taskId));
       setDeleteConfirmId(null);
-      
+
       alert('Task deleted successfully');
     } catch (err) {
       console.error('Error deleting task:', err);
@@ -354,7 +354,7 @@ function Profile() {
           .from('saved_tasks')
           .delete()
           .eq('id', data.id);
-          
+
         // Remove the task from savedTasks state
         setSavedTasks(currentTasks => currentTasks.filter(task => task.id !== taskId));
       }
@@ -399,8 +399,8 @@ function Profile() {
                     }}
                   />
                 ) : null}
-                <FaUserCircle 
-                  className={`w-24 h-24 text-white ${profile?.profile_picture_url || profilePic ? 'hidden fallback-icon' : ''}`} 
+                <FaUserCircle
+                  className={`w-24 h-24 text-white ${profile?.profile_picture_url || profilePic ? 'hidden fallback-icon' : ''}`}
                 />
                 <button
                   onClick={() => fileInputRef.current.click()}
@@ -570,9 +570,9 @@ function Profile() {
                   ) : (
                     <div className="grid gap-4">
                       {savedTasks.map(task => (
-                        <TaskCard 
-                          key={task.id} 
-                          task={{...task, isBookmarked: true}} 
+                        <TaskCard
+                          key={task.id}
+                          task={{...task, isBookmarked: true}}
                           toggleBookmark={toggleBookmark}
                           currentUser={user}
                           openChat={openChat}
@@ -604,8 +604,8 @@ function Profile() {
                                 <span>Duration: {formatDuration(task.estimated_duration, 'Not specified')}</span>
                                 <span>•</span>
                                 <span>Posted by: {
-                                  <Link 
-                                    to={`/users/${task.task_owner_id || task.user_id}`} 
+                                  <Link
+                                    to={`/users/${task.task_owner_id || task.user_id}`}
                                     className="text-orange-500 hover:text-orange-600 hover:underline"
                                   >
                                     {task.users?.display_name || 'Anonymous'}

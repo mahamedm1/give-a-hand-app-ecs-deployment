@@ -12,14 +12,14 @@ function ForgotPassword() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    
+
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      
+
       if (error) throw error;
-      
+
       setSuccess(true);
     } catch (err) {
       setError(err.message || 'Failed to send reset password email');
@@ -32,7 +32,7 @@ function ForgotPassword() {
   return (
     <div className="max-w-md mx-auto my-12 p-6 bg-white rounded-lg shadow-md">
       <h1 className="text-2xl font-bold text-center mb-6">Reset Password</h1>
-      
+
       {success ? (
         <div className="text-center">
           <div className="mb-4 p-3 bg-green-100 text-green-700 border border-green-200 rounded">
@@ -55,11 +55,11 @@ function ForgotPassword() {
               {error}
             </div>
           )}
-          
+
           <p className="text-gray-600 mb-6">
             Enter your email address and we'll send you a link to reset your password.
           </p>
-          
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
@@ -74,7 +74,7 @@ function ForgotPassword() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
-            
+
             <button
               type="submit"
               disabled={loading}
@@ -83,7 +83,7 @@ function ForgotPassword() {
               {loading ? 'Sending...' : 'Send Reset Link'}
             </button>
           </form>
-          
+
           <div className="mt-6 text-center space-y-2">
             <Link
               to="/login"
@@ -98,4 +98,4 @@ function ForgotPassword() {
   );
 }
 
-export default ForgotPassword; 
+export default ForgotPassword;

@@ -28,50 +28,50 @@ const SwapRequests = ({ currentUserId }) => {
       setError(null);
 
       console.log("Fetching swap requests for user:", currentUserId);
-      
+
       // First, check if the task_swaps table exists
       const { error: tableError } = await supabase
         .from('task_swaps')
         .select('id')
         .limit(1);
-        
+
       if (tableError) {
         console.error("Table error:", tableError);
         setError(`Failed to access task_swaps table: ${tableError.message}`);
         setLoading(false);
         return;
       }
-      
+
       // Get user profiles first
       const { data: userProfiles, error: userError } = await supabase
         .from('users')
         .select('id, display_name, profile_picture_url');
-        
+
       if (userError) {
         console.error("User profiles error:", userError);
         setError(`Failed to load user profiles: ${userError.message}`);
         setLoading(false);
         return;
       }
-      
+
       // Create a map of user profiles
       const userMap = {};
       userProfiles?.forEach(user => {
         userMap[user.id] = user;
       });
-      
-      // Get tasks 
+
+      // Get tasks
       const { data: tasks, error: tasksError } = await supabase
         .from('tasks')
         .select('id, title, description, category, estimated_duration');
-        
+
       if (tasksError) {
         console.error("Tasks error:", tasksError);
         setError(`Failed to load tasks: ${tasksError.message}`);
         setLoading(false);
         return;
       }
-      
+
       // Create a map of tasks
       const taskMap = {};
       tasks?.forEach(task => {
@@ -97,7 +97,7 @@ const SwapRequests = ({ currentUserId }) => {
         console.error("Swap requests error:", error);
         throw error;
       }
-      
+
       // Fill swap data with user and task information
       const enrichedSwaps = data?.map(swap => {
         return {
@@ -111,10 +111,10 @@ const SwapRequests = ({ currentUserId }) => {
 
       console.log("Loaded swap requests:", enrichedSwaps);
       setSwaps(enrichedSwaps);
-      
+
       // Find new pending swap requests that haven't been viewed
       if (activeTab === 'received') {
-        const pendingSwaps = enrichedSwaps.filter(swap => 
+        const pendingSwaps = enrichedSwaps.filter(swap =>
           swap.status === 'pending' && !viewedSwaps.includes(swap.id)
         );
         setNewSwaps(pendingSwaps.map(swap => swap.id));
@@ -134,7 +134,7 @@ const SwapRequests = ({ currentUserId }) => {
         .from('task_swaps')
         .update({ status: newStatus })
         .eq('id', swapId);
-      
+
       if (error) throw error;
 
       // The database handles the knock-on effects (see supabase/swap_rules.sql):
@@ -166,7 +166,7 @@ const SwapRequests = ({ currentUserId }) => {
       setViewedSwaps(prev => [...prev, swapId]);
       setNewSwaps(prev => prev.filter(id => id !== swapId));
     }
-    
+
     if (expandedSwap === swapId) {
       setExpandedSwap(null);
     } else {
@@ -177,7 +177,7 @@ const SwapRequests = ({ currentUserId }) => {
   // Set up real-time subscription
   useEffect(() => {
     loadSwapRequests();
-    
+
     // Subscribe to changes in task_swaps table
     const channel = supabase
       .channel('task_swaps_changes')
@@ -191,7 +191,7 @@ const SwapRequests = ({ currentUserId }) => {
         },
         async (payload) => {
           if (payload.new) {
-            
+
             try {
               // Get sender data
               const { data: senderData } = await supabase
@@ -199,28 +199,28 @@ const SwapRequests = ({ currentUserId }) => {
                 .select('id, display_name, profile_picture_url')
                 .eq('id', payload.new.sender_id)
                 .single();
-                
+
               // Get recipient data
               const { data: recipientData } = await supabase
                 .from('users')
                 .select('id, display_name, profile_picture_url')
                 .eq('id', payload.new.recipient_id)
                 .single();
-                
+
               // Get sender task data
               const { data: senderTaskData } = await supabase
                 .from('tasks')
                 .select('id, title, description, category, estimated_duration')
                 .eq('id', payload.new.sender_task_id)
                 .single();
-                
+
               // Get recipient task data
               const { data: recipientTaskData } = await supabase
                 .from('tasks')
                 .select('id, title, description, category, estimated_duration')
                 .eq('id', payload.new.recipient_task_id)
                 .single();
-                
+
               // Enrich the swap data
               const enrichedSwap = {
                 ...payload.new,
@@ -229,12 +229,12 @@ const SwapRequests = ({ currentUserId }) => {
                 sender_task: senderTaskData || { id: payload.new.sender_task_id, title: 'Unknown Task' },
                 recipient_task: recipientTaskData || { id: payload.new.recipient_task_id, title: 'Unknown Task' }
               };
-              
+
               // Only adds to the list if it's not rejected (for received tab)
               if (!(activeTab === 'received' && payload.new.status === 'rejected')) {
                 // Add the new enriched swap to the list
                 setSwaps(prev => [enrichedSwap, ...prev]);
-              
+
                 if (payload.new.status === 'pending' && activeTab === 'received') {
                   setNewSwaps(prev => [...prev, payload.new.id]);
                 }
@@ -258,7 +258,7 @@ const SwapRequests = ({ currentUserId }) => {
           if (payload.new.status === 'rejected' && activeTab === 'received') {
             setSwaps(prev => prev.filter(swap => swap.id !== payload.new.id));
           } else {
-            setSwaps(prev => 
+            setSwaps(prev =>
               prev.map(swap => swap.id === payload.new.id ? { ...swap, ...payload.new, status: payload.new.status } : swap)
             );
           }
@@ -291,7 +291,7 @@ const SwapRequests = ({ currentUserId }) => {
           Task Swap Requests
         </h1>
       </div>
-      
+
       {/* Tabs */}
       <div className="border-b border-gray-200">
         <nav className="flex">
@@ -347,10 +347,10 @@ const SwapRequests = ({ currentUserId }) => {
             const isPending = swap.status === 'pending';
             const isNew = newSwaps.includes(swap.id);
             const isExpanded = expandedSwap === swap.id;
-            
+
             return (
-              <div 
-                key={swap.id} 
+              <div
+                key={swap.id}
                 className={`hover:bg-gray-50 transition-all duration-300 ${
                   isPending && isReceived && isNew ? 'bg-blue-50 border-l-4 border-blue-500' : ''
                 }`}
@@ -395,7 +395,7 @@ const SwapRequests = ({ currentUserId }) => {
                         <div className="flex space-x-2">
                           <button
                             onClick={(e) => {
-                              e.stopPropagation(); 
+                              e.stopPropagation();
                               handleChat(otherUser);
                             }}
                             className="text-blue-500 hover:text-blue-600 bg-blue-100 p-1 rounded-full"
@@ -405,7 +405,7 @@ const SwapRequests = ({ currentUserId }) => {
                           </button>
                           <button
                             onClick={(e) => {
-                              e.stopPropagation(); 
+                              e.stopPropagation();
                               toggleExpandSwap(swap.id);
                             }}
                             className="text-gray-500 hover:text-gray-600 bg-gray-100 p-1 rounded-full"
@@ -424,7 +424,7 @@ const SwapRequests = ({ currentUserId }) => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Expanded Task Details */}
                 {isExpanded && (
                   <div className="px-4 pb-4 pt-0">
@@ -450,7 +450,7 @@ const SwapRequests = ({ currentUserId }) => {
                           </span>
                         </div>
                       </div>
-                      
+
                       {/* Requested Task (What they want) */}
                       <div className="bg-white p-4 rounded-lg shadow">
                         <h3 className="font-bold text-gray-800 mb-2 flex items-center">
@@ -473,7 +473,7 @@ const SwapRequests = ({ currentUserId }) => {
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Accept/Reject buttons for pending received requests */}
                     {isPending && isReceived && (
                       <div className="flex justify-end mt-4 space-x-3">
@@ -542,7 +542,7 @@ const SwapRequests = ({ currentUserId }) => {
           })}
         </div>
       )}
-      
+
       {/* Chat Modal */}
       {showChatModal && chatRecipient && (
         <ChatModal
@@ -556,4 +556,4 @@ const SwapRequests = ({ currentUserId }) => {
   );
 };
 
-export default SwapRequests; 
+export default SwapRequests;

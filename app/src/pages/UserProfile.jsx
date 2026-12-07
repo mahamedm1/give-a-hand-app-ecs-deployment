@@ -62,11 +62,11 @@ function UserProfile() {
     const loadData = async () => {
       try {
         setLoading(true);
-        
+
         // Get current user
         const { data: authData } = await supabase.auth.getUser();
         setCurrentUser(authData.user);
-        
+
         // Get user profile
         const { data: profileData, error: profileError } = await supabase
           .from('users')
@@ -87,14 +87,14 @@ function UserProfile() {
           .eq('status', 'accepted');
 
         if (swapsError) console.error('Error loading swaps for profile:', swapsError);
-        
+
         // Create an array of task IDs that are in active swaps
         const swappedTaskIds = [];
         activeSwaps?.forEach(swap => {
           swappedTaskIds.push(swap.sender_task_id);
           swappedTaskIds.push(swap.recipient_task_id);
         });
-        
+
         // Get user's tasks, excluding those in active swaps
         let query = supabase
           .from('tasks')
@@ -102,30 +102,30 @@ function UserProfile() {
           .eq('user_id', userId)
           .eq('status', 'open')
           .order('created_at', { ascending: false });
-        
+
         // If there are swapped tasks, exclude them
         if (swappedTaskIds.length > 0) {
           query = query.not('id', 'in', `(${swappedTaskIds.join(',')})`);
         }
-        
+
         const { data: tasksData, error: tasksError } = await query;
-          
+
         if (tasksError) console.error('Error loading user tasks:', tasksError);
         setUserTasks(tasksData || []);
-        
+
         // Count every task this user has posted (any status)
-        
+
         const { count: postedCount } = await supabase
-        
+
           .from('tasks')
-        
+
           .select('id', { count: 'exact', head: true })
-        
+
           .eq('user_id', userId);
-        
+
         setTasksPostedCount(postedCount || 0);
 
-        
+
         // Fetch completed tasks count
         const { data: completedTasksData, error: completedTasksError } = await supabase
           .from('task_completion_requests')
@@ -144,11 +144,11 @@ function UserProfile() {
             .or(`and(sender_id.eq.${authData.user.id},recipient_id.eq.${userId}),and(sender_id.eq.${userId},recipient_id.eq.${authData.user.id})`)
             .eq('status', 'accepted')
             .limit(1);
-            
+
           if (!interactionError && interactionData.length > 0) {
             setCanReview(true);
           }
-          
+
           // Also check task completion requests
           const { data: completionData, error: completionError } = await supabase
             .from('task_completion_requests')
@@ -156,12 +156,12 @@ function UserProfile() {
             .or(`and(requester_id.eq.${authData.user.id},task_owner_id.eq.${userId}),and(requester_id.eq.${userId},task_owner_id.eq.${authData.user.id})`)
             .eq('status', 'accepted')
             .limit(1);
-            
+
           if (!completionError && completionData.length > 0) {
             setCanReview(true);
           }
         }
-        
+
       } catch (err) {
         console.error('Error loading user profile:', err);
         setError('Failed to load user profile');
@@ -169,7 +169,7 @@ function UserProfile() {
         setLoading(false);
       }
     };
-    
+
     if (userId) {
       loadData();
     }
@@ -180,7 +180,7 @@ function UserProfile() {
     setChatRecipient({ id: userId, name: displayName || 'User' });
     setChatOpen(true);
   };
-  
+
   const handleReviewSubmitted = async () => {
     try {
       // Reload all user data for the viewed profile
@@ -192,30 +192,30 @@ function UserProfile() {
             .select(PUBLIC_USER_FIELDS)
             .eq('id', userId)
             .single();
-            
+
           if (profileError) throw profileError;
           setUserProfile(profileData);
-          
+
           // Fetch completed tasks count
           const { data: completedTasksData, error: completedTasksError } = await supabase
             .from('task_completion_requests')
             .select('task_id')
             .eq('requester_id', userId)
             .eq('status', 'accepted');
-    
+
           if (completedTasksError) throw completedTasksError;
           setCompletedTasksCount(completedTasksData?.length || 0);
-          
+
         } catch (err) {
           console.error('Error refreshing profile after review:', err);
         }
       };
-      
+
       await loadData();
-      
+
       // Increment the refresh trigger to force the ReviewsList to reload
       setReviewRefreshTrigger(prev => prev + 1);
-      
+
       // Hide the review form
       setShowReviewForm(false);
     } catch (err) {
@@ -314,7 +314,7 @@ function UserProfile() {
                       <span>Log in to message</span>
                     </Link>
                   )}
-                  
+
                   {canReview && currentUser && currentUser.id !== userId && (
                     <button
                       onClick={() => setShowReviewForm(prev => !prev)}
@@ -364,7 +364,7 @@ function UserProfile() {
                   <div className="flex justify-center text-yellow-400">
                     {[...Array(5)].map((_, i) => (
                       <span key={i}>
-                        {i < Math.round(userProfile.average_rating) ? 
+                        {i < Math.round(userProfile.average_rating) ?
                           <FaStar /> : <FaRegStar />
                         }
                       </span>
@@ -375,14 +375,14 @@ function UserProfile() {
               )}
             </div>
           </div>
-          
+
           {/* Review Form */}
           {showReviewForm && currentUser && (
             <div className="p-6 bg-gray-50 border-b border-gray-200">
-              <ReviewForm 
-                targetUserId={userId} 
-                currentUser={currentUser} 
-                onReviewSubmitted={handleReviewSubmitted} 
+              <ReviewForm
+                targetUserId={userId}
+                currentUser={currentUser}
+                onReviewSubmitted={handleReviewSubmitted}
               />
             </div>
           )}
@@ -425,9 +425,9 @@ function UserProfile() {
                 ) : (
                   <div className="grid gap-4">
                     {userTasks.map(task => (
-                      <TaskCard 
-                        key={task.id} 
-                        task={task} 
+                      <TaskCard
+                        key={task.id}
+                        task={task}
                         currentUser={currentUser}
                         openChat={openChat}
                       />
@@ -443,7 +443,7 @@ function UserProfile() {
           </div>
         </div>
       </div>
-      
+
       <ReportModal
         isOpen={reportOpen}
         onClose={() => setReportOpen(false)}
@@ -465,4 +465,4 @@ function UserProfile() {
   );
 }
 
-export default UserProfile; 
+export default UserProfile;

@@ -20,7 +20,7 @@ const Tasks = () => {
   const [swapModalOpen, setSwapModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-  
+
   // Search and Filter States
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -77,13 +77,13 @@ const Tasks = () => {
   const fetchTasks = async (userId) => {
     try {
       setLoading(true);
-      
+
       // First, get all tasks that are in active swaps
       const { data: activeSwaps, error: swapsError } = await supabase
         .from('task_swaps')
         .select('sender_task_id, recipient_task_id')
         .eq('status', 'accepted');
-      
+
       // Not fatal: without it we just can't hide already-swapped tasks
       if (swapsError) console.error('Error loading active swaps:', swapsError);
 
@@ -93,7 +93,7 @@ const Tasks = () => {
         swappedTaskIds.push(swap.sender_task_id);
         swappedTaskIds.push(swap.recipient_task_id);
       });
-      
+
       // Now get all open tasks that are NOT in active swaps
       let query = supabase
         .from('tasks')
@@ -101,12 +101,12 @@ const Tasks = () => {
         .eq('status', 'open')
         .gte('completion_date', todayISO()) // hide tasks past their needed-by date
         .order('created_at', { ascending: false });
-      
+
       // If there are swapped tasks, exclude them
       if (swappedTaskIds.length > 0) {
         query = query.not('id', 'in', `(${swappedTaskIds.join(',')})`);
       }
-      
+
       const { data, error } = await query;
 
       if (error) throw error;
@@ -144,17 +144,17 @@ const Tasks = () => {
   // Function to apply filters and sorting
   const applyFilters = () => {
     let result = [...tasks];
-    
+
     // Apply search filter
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
-      result = result.filter(task => 
-        task.title.toLowerCase().includes(term) || 
+      result = result.filter(task =>
+        task.title.toLowerCase().includes(term) ||
         task.description.toLowerCase().includes(term) ||
         (task.users?.display_name || '').toLowerCase().includes(term)
       );
     }
-    
+
     // Apply visibility filter (the database already hides communities you're not in)
     if (visibilityFilter === 'public') {
       result = result.filter(task => !task.community_id);
@@ -166,19 +166,19 @@ const Tasks = () => {
     if (categoryFilter) {
       result = result.filter(task => task.category === categoryFilter);
     }
-    
+
     // Apply city filter
     if (cityFilter) {
-      result = result.filter(task => 
+      result = result.filter(task =>
         (task.users?.city === cityFilter) || (task.city === cityFilter)
       );
     }
-    
+
     // Apply sorting
     result.sort((a, b) => {
       let aValue = a[sortBy];
       let bValue = b[sortBy];
-      
+
       // Handle special cases for sorting
       if (sortBy === 'created_at') {
         aValue = new Date(aValue).getTime();
@@ -187,14 +187,14 @@ const Tasks = () => {
         aValue = parseFloat(aValue) || 0;
         bValue = parseFloat(bValue) || 0;
       }
-      
+
       if (sortOrder === 'asc') {
         return aValue > bValue ? 1 : -1;
       } else {
         return aValue < bValue ? 1 : -1;
       }
     });
-    
+
     setFilteredTasks(result);
   };
 
@@ -242,16 +242,16 @@ const Tasks = () => {
 
   const deleteTask = async (taskId) => {
     if (!currentUser) return;
-    
+
     try {
       const { error } = await supabase
         .from('tasks')
         .delete()
         .eq('id', taskId)
         .eq('user_id', currentUser.id); // Ensure the user owns the task
-      
+
       if (error) throw error;
-      
+
       // Update local state by removing the deleted task
       setTasks(currentTasks => currentTasks.filter(task => task.id !== taskId));
       setFilteredTasks(currentFilteredTasks => currentFilteredTasks.filter(task => task.id !== taskId));
@@ -267,7 +267,7 @@ const Tasks = () => {
     setChatRecipient({ id: userId, name: displayName || 'User' });
     setChatOpen(true);
   };
-  
+
   const openSwapModal = (task) => {
     if (!currentUser || task.user_id === currentUser.id) return;
     setSelectedTask(task);
@@ -384,7 +384,7 @@ const Tasks = () => {
       <div className="container mx-auto px-4">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-4">Available Tasks</h1>
-          
+
           {/* Search Bar */}
           <div className="bg-white rounded-lg shadow-md p-4 mb-6">
             <div className="flex flex-wrap gap-4">
@@ -422,15 +422,15 @@ const Tasks = () => {
               >
                 <FaFilter /> {showFilters ? 'Hide Filters' : 'Show Filters'}
               </button>
-              
-              <button 
-                onClick={resetFilters} 
+
+              <button
+                onClick={resetFilters}
                 className="flex items-center gap-2 text-orange-500 hover:text-orange-600 px-4 py-2"
               >
                 Reset
               </button>
             </div>
-            
+
             {/* Expanded Filters */}
             {showFilters && (
               <div className="mt-4 p-4 bg-gray-50 rounded-lg grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -448,7 +448,7 @@ const Tasks = () => {
                     ))}
                   </select>
                 </div>
-                
+
                 {/* City Filter */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
@@ -463,7 +463,7 @@ const Tasks = () => {
                     ))}
                   </select>
                 </div>
-                
+
                 {/* Sort By */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
@@ -477,7 +477,7 @@ const Tasks = () => {
                     <option value="estimated_duration">Duration</option>
                   </select>
                 </div>
-                
+
                 {/* Sort Order */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Sort Order</label>
@@ -533,20 +533,20 @@ const Tasks = () => {
         {/* Task Count */}
         <div className="mb-4 flex justify-between items-center">
           <p className="text-gray-600">
-            {loading ? 'Loading tasks...' : filteredTasks.length === 0 ? 
-              'No matching tasks found.' : 
+            {loading ? 'Loading tasks...' : filteredTasks.length === 0 ?
+              'No matching tasks found.' :
               `Showing ${filteredTasks.length} ${filteredTasks.length === 1 ? 'task' : 'tasks'}`
             }
           </p>
-          
-          <Link 
-            to="/post-task" 
+
+          <Link
+            to="/post-task"
             className="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors"
           >
             Post a New Task
           </Link>
         </div>
-        
+
         {/* Task Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {loading ? (
@@ -568,8 +568,8 @@ const Tasks = () => {
           ) : error ? (
             <div className="col-span-full p-8 text-center">
               <p className="text-red-500 font-medium">{error}</p>
-              <button 
-                onClick={() => fetchTasks(currentUser?.id)} 
+              <button
+                onClick={() => fetchTasks(currentUser?.id)}
                 className="mt-4 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600"
               >
                 Retry
@@ -583,8 +583,8 @@ const Tasks = () => {
                   : 'There are no open tasks right now. Post one and offer to swap help with someone!'}
               </p>
               {searchTerm || categoryFilter || cityFilter || visibilityFilter !== 'all' ? (
-                <button 
-                  onClick={resetFilters} 
+                <button
+                  onClick={resetFilters}
                   className="text-orange-500 hover:text-orange-600 underline"
                 >
                   Clear filters and try again
@@ -597,13 +597,13 @@ const Tasks = () => {
             </div>
           ) : (
             filteredTasks.map(task => (
-              <TaskCard 
-                key={task.id} 
-                task={task} 
-                currentUser={currentUser} 
-                toggleBookmark={toggleBookmark} 
+              <TaskCard
+                key={task.id}
+                task={task}
+                currentUser={currentUser}
+                toggleBookmark={toggleBookmark}
                 openChat={openChat}
-                openSwapModal={openSwapModal} 
+                openSwapModal={openSwapModal}
               />
             ))
           )}
@@ -618,7 +618,7 @@ const Tasks = () => {
           recipientName={chatRecipient.name}
         />
       )}
-      
+
       {swapModalOpen && selectedTask && (
         <SwapModal
           isOpen={swapModalOpen}

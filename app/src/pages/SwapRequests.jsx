@@ -14,15 +14,15 @@ const SwapRequests = () => {
       try {
         setLoading(true);
         const { data, error } = await supabase.auth.getUser();
-        
+
         if (error) throw error;
-        
+
         if (!data.user) {
           setError('You must be logged in to view swap requests');
           setLoading(false);
           return;
         }
-        
+
         setCurrentUser(data.user);
       } catch (err) {
         console.error('Error loading user:', err);
@@ -31,7 +31,7 @@ const SwapRequests = () => {
         setLoading(false);
       }
     };
-    
+
     loadUser();
   }, []);
 
@@ -89,7 +89,7 @@ const SwapRequests = () => {
             Back to Tasks
           </Link>
         </div>
-        
+
         <div className="max-w-4xl mx-auto">
           <SwapRequestsComponent currentUserId={currentUser.id} />
         </div>
@@ -98,4 +98,4 @@ const SwapRequests = () => {
   );
 };
 
-export default SwapRequests; 
+export default SwapRequests;

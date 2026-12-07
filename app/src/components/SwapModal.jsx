@@ -19,7 +19,7 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
   const loadUserTasks = async () => {
     try {
       setLoading(true);
-      
+
       // Get current user
       const { data: authData } = await supabase.auth.getUser();
       if (!authData.user) {
@@ -27,9 +27,9 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
         setLoading(false);
         return;
       }
-      
+
       setCurrentUser(authData.user);
-      
+
       // Fetch user's open tasks
       const { data, error } = await supabase
         .from('tasks')
@@ -37,11 +37,11 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
         .eq('user_id', authData.user.id)
         .eq('status', 'open')
         .order('created_at', { ascending: false });
-      
+
       if (error) throw error;
-      
+
       setUserTasks(data);
-      
+
       // Set the first task as selected by default if available
       if (data.length > 0) {
         setSelectedTaskId(data[0].id);
@@ -56,15 +56,15 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!selectedTaskId) {
       setError('Please select a task to offer');
       return;
     }
-    
+
     try {
       setSubmitting(true);
-      
+
       // Create the swap offer
       const { error } = await supabase
         .from('task_swaps')
@@ -75,7 +75,7 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
           recipient_task_id: recipientTask.id,
           status: 'pending'
         });
-      
+
       if (error) throw error;
 
       // The recipient sees the offer straight away via the swap icon in the
@@ -98,20 +98,20 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-bold text-gray-800">Offer Task Swap</h2>
-            <button 
+            <button
               onClick={onClose}
               className="text-gray-500 hover:text-gray-700"
             >
               <FaTimes />
             </button>
           </div>
-          
+
           {error && (
             <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">
               {error}
             </div>
           )}
-          
+
           <div className="mb-6">
             <h3 className="text-lg font-medium text-gray-700 mb-2">Task You Want</h3>
             <div className="bg-gray-50 p-4 rounded-md">
@@ -127,13 +127,13 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
               </div>
             </div>
           </div>
-          
+
           <form onSubmit={handleSubmit}>
             <div className="mb-6">
               <label htmlFor="task" className="block text-lg font-medium text-gray-700 mb-2">
                 Select Your Task to Offer
               </label>
-              
+
               {loading ? (
                 <div className="flex justify-center py-4">
                   <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div>
@@ -157,7 +157,7 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
                   ))}
                 </select>
               )}
-              
+
               {selectedTaskId && userTasks.length > 0 && (
                 <div className="mt-4 bg-gray-50 p-4 rounded-md">
                   {userTasks.find(t => t.id === selectedTaskId) && (
@@ -177,7 +177,7 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
                 </div>
               )}
             </div>
-            
+
             <div className="flex justify-end gap-3">
               <button
                 type="button"
@@ -202,5 +202,4 @@ const SwapModal = ({ isOpen, onClose, recipientTask, recipientId }) => {
   );
 };
 
-export default SwapModal; 
-
+export default SwapModal;

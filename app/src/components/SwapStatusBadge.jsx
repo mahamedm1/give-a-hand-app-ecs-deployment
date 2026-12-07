@@ -65,4 +65,4 @@ const SwapStatusBadge = ({ status }) => {
   );
 };
 
-export default SwapStatusBadge; 
+export default SwapStatusBadge;

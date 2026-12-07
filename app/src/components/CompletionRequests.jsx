@@ -48,7 +48,7 @@ function CompletionRequests({ userId }) {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      
+
       setRequests(data || []);
     } catch (err) {
       setError(err.message);
@@ -64,11 +64,11 @@ function CompletionRequests({ userId }) {
     if (processing) {
       return;
     }
-    
+
     try {
       setProcessing(true);
       setProcessingRequestId(requestId);
-      
+
       // First update the request status
       const { error: requestError } = await supabase
         .from('task_completion_requests')
@@ -113,13 +113,13 @@ function CompletionRequests({ userId }) {
             if (updateError) throw updateError;
           }
         }
-        
-        
-        setRequests(prevRequests => 
+
+
+        setRequests(prevRequests =>
           prevRequests.filter(req => req.id !== requestId)
         );
-        
-        // Show the review form after accepting 
+
+        // Show the review form after accepting
         setReviewTarget(requesterId);
         setReviewTaskId(taskId);
         setShowReviewForm(true);
@@ -144,7 +144,7 @@ function CompletionRequests({ userId }) {
       setProcessing(false);
     }
   };
-  
+
   // Called when a review is submitted successfully
   const handleReviewSubmitted = () => {
     setShowReviewForm(false);
@@ -158,7 +158,7 @@ function CompletionRequests({ userId }) {
       fetchCompletionRequests();
     }
   };
-  
+
   // Let users skip leaving a review if they want
   const handleSkipReview = () => {
     setShowReviewForm(false);
@@ -168,11 +168,11 @@ function CompletionRequests({ userId }) {
     if (requests.length > 0) {
       // There are still more requests to process
     } else {
-      // Refresh 
+      // Refresh
       fetchCompletionRequests();
     }
   };
-  
+
   // Navigate to the user's profile when clicking their name
   const viewUserProfile = (userId) => {
     navigate(`/users/${userId}`);
@@ -181,7 +181,7 @@ function CompletionRequests({ userId }) {
   // Show loading state while fetching
   if (loading) return <div>Loading completion requests...</div>;
   if (error) return <div className="text-red-600">Error: {error}</div>;
-  
+
   // Show the review form after accepting a completion request
   if (showReviewForm && reviewTarget) {
     return (
@@ -200,24 +200,24 @@ function CompletionRequests({ userId }) {
             </p>
           )}
         </div>
-        
-        <ReviewForm 
-          targetUserId={reviewTarget} 
+
+        <ReviewForm
+          targetUserId={reviewTarget}
           taskId={reviewTaskId}
           currentUser={{ id: userId }}
-          onReviewSubmitted={handleReviewSubmitted} 
+          onReviewSubmitted={handleReviewSubmitted}
         />
-        
+
         <div className="mt-4 flex justify-end gap-4">
-          <button 
+          <button
             onClick={handleSkipReview}
             className="text-gray-500 hover:text-gray-700"
           >
             Skip review
           </button>
           {requests.length > 0 && (
-            <button 
-              onClick={() => setShowReviewForm(false)} 
+            <button
+              onClick={() => setShowReviewForm(false)}
               className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
             >
               Return to requests
@@ -248,8 +248,8 @@ function CompletionRequests({ userId }) {
                   <h3 className="font-medium">{request.tasks.title}</h3>
                   <p className="text-gray-600">{request.tasks.description}</p>
                   <p className="text-sm text-gray-500">
-                    Requested by: 
-                    <button 
+                    Requested by:
+                    <button
                       onClick={() => viewUserProfile(request.requester.id)}
                       className="ml-1 text-orange-500 hover:text-orange-700 hover:underline"
                       disabled={processing}
@@ -265,8 +265,8 @@ function CompletionRequests({ userId }) {
                   <button
                     onClick={() => handleRequestResponse(request.id, request.task_id, request.requester_id, 'accepted')}
                     className={`px-3 py-1 text-white rounded ${
-                      processing ? 
-                        (processingRequestId === request.id ? 'bg-green-400' : 'bg-gray-400 cursor-not-allowed') : 
+                      processing ?
+                        (processingRequestId === request.id ? 'bg-green-400' : 'bg-gray-400 cursor-not-allowed') :
                         'bg-green-600 hover:bg-green-700'
                     }`}
                     disabled={processing}
@@ -276,8 +276,8 @@ function CompletionRequests({ userId }) {
                   <button
                     onClick={() => handleRequestResponse(request.id, request.task_id, request.requester_id, 'rejected')}
                     className={`px-3 py-1 text-white rounded ${
-                      processing ? 
-                        (processingRequestId === request.id ? 'bg-red-400' : 'bg-gray-400 cursor-not-allowed') : 
+                      processing ?
+                        (processingRequestId === request.id ? 'bg-red-400' : 'bg-gray-400 cursor-not-allowed') :
                         'bg-red-600 hover:bg-red-700'
                     }`}
                     disabled={processing}
@@ -294,5 +294,4 @@ function CompletionRequests({ userId }) {
   );
 }
 
-export default CompletionRequests; 
-
+export default CompletionRequests;

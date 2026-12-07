@@ -12,22 +12,22 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
 
   const fetchReviews = async () => {
     if (!userId) return;
-    
+
     try {
       setLoading(true);
-      
+
       // Fetch user's average rating and reviews count - force fresh data
       const { data: userData, error: userError } = await supabase
         .from('users')
         .select('average_rating, reviews_count')
         .eq('id', userId)
         .single();
-        
+
       if (userError) throw userError;
-      
+
       setAverageRating(userData.average_rating || 0);
       setReviewsCount(userData.reviews_count || 0);
-      
+
       // Fetch all reviews for the user - force fresh data
       const { data: reviewsData, error: reviewsError } = await supabase
         .from('user_reviews')
@@ -47,9 +47,9 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
         `)
         .eq('reviewed_user_id', userId)
         .order('created_at', { ascending: false });
-        
+
       if (reviewsError) throw reviewsError;
-      
+
       setReviews(reviewsData || []);
     } catch (err) {
       console.error('Error fetching reviews:', err);
@@ -61,7 +61,7 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
 
   useEffect(() => {
     fetchReviews();
-    
+
   }, [userId, refreshTrigger]);
 
   // Helper function to format the date
@@ -69,7 +69,7 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
     const options = { year: 'numeric', month: 'short', day: 'numeric' };
     return new Date(dateStr).toLocaleDateString(undefined, options);
   };
-  
+
   // Helper function to render stars
   const renderStars = (rating) => {
     return (
@@ -102,7 +102,7 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
             </span>
           )}
         </div>
-        
+
         {reviewsCount > 0 && (
           <div className="mt-2 flex items-center">
             <div className="flex text-yellow-400 text-lg">
@@ -121,8 +121,8 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
               <div className="flex justify-between">
                 <div className="flex items-center">
                   {review.reviewer.profile_picture_url ? (
-                    <img 
-                      src={review.reviewer.profile_picture_url} 
+                    <img
+                      src={review.reviewer.profile_picture_url}
                       alt={review.reviewer.display_name}
                       className="w-10 h-10 rounded-full object-cover mr-3"
                     />
@@ -138,18 +138,18 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
                     <p className="text-xs text-gray-500">{formatDate(review.created_at)}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex text-yellow-400">
                   {renderStars(review.rating)}
                 </div>
               </div>
-              
+
               {review.task && (
                 <div className="mt-2 mb-1 text-sm">
                   <span className="text-gray-500">Task:</span> <span className="font-medium">{review.task.title}</span>
                 </div>
               )}
-              
+
               {review.comment && (
                 <p className="mt-2 text-gray-700">{review.comment}</p>
               )}
@@ -161,5 +161,4 @@ function ReviewsList({ userId, refreshTrigger = 0 }) {
   );
 }
 
-export default ReviewsList; 
- 
+export default ReviewsList;

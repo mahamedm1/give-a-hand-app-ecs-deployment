@@ -51,14 +51,14 @@ const Home = () => {
         // Try RPC call to get task swaps count (bypasses RLS)
         const { data: swapData, error: swapError } = await supabase
           .rpc('get_total_task_swaps');
-          
+
         if (swapError) {
           console.error('RPC not available, trying direct count:', swapError);
           // Fall back to direct query
           const { data: fallbackData, error: fallbackError } = await supabase
             .from('task_swaps')
             .select('id');
-            
+
           if (fallbackError) {
             console.error('Swap count error:', fallbackError);
             // Show 0 rather than a made-up number
@@ -72,7 +72,7 @@ const Home = () => {
         } else {
           // RPC call succeeded
           setStats(prev => ({
-            ...prev, 
+            ...prev,
             totalTasks: swapData?.count || 0
           }));
         }
@@ -82,7 +82,7 @@ const Home = () => {
           .from('tasks')
           .select('*', { count: 'exact', head: true })
           .eq('status', 'completed');
-          
+
         if (!completedError) {
           setStats(prev => ({
             ...prev,
@@ -94,7 +94,7 @@ const Home = () => {
         const { count: totalUsers, error: usersError } = await supabase
           .from('users')
           .select('id', { count: 'exact', head: true });
-          
+
         if (!usersError) {
           setStats(prev => ({
             ...prev,
@@ -142,7 +142,7 @@ const Home = () => {
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-800 mb-3">Exchange Skills, Build Community</h3>
                 <p className="text-gray-600 mb-4">
-                  Our platform helps you connect with others in your community to exchange 
+                  Our platform helps you connect with others in your community to exchange
                   skills and services without money changing hands.
                 </p>
                 <div className="flex flex-wrap gap-2 mb-4">
@@ -258,9 +258,9 @@ const Home = () => {
                     <div className="flex items-center">
                       <div className="flex-shrink-0 mr-3">
                         {task.users?.profile_picture_url ? (
-                          <img 
-                            src={task.users.profile_picture_url} 
-                            alt={task.users.display_name} 
+                          <img
+                            src={task.users.profile_picture_url}
+                            alt={task.users.display_name}
                             className="w-10 h-10 rounded-full object-cover"
                           />
                         ) : (
@@ -355,7 +355,7 @@ const Home = () => {
         </div>
       </section>
 
-     
+
       <section className="py-20 bg-gray-50">
         <div className="container">
           <div className="text-center mb-16">
@@ -374,11 +374,11 @@ const Home = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Save Money</h3>
               <p className="text-gray-600">
-                Exchange services without spending cash. Get things done by trading your skills 
+                Exchange services without spending cash. Get things done by trading your skills
                 instead of using your wallet.
               </p>
             </div>
-            
+
             <div className="bg-white p-8 rounded-lg shadow-md">
               <div className="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary mb-6">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -391,7 +391,7 @@ const Home = () => {
                 Create a stronger local community through meaningful exchanges.
               </p>
             </div>
-            
+
             <div className="bg-white p-8 rounded-lg shadow-md">
               <div className="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center text-primary mb-6">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -400,7 +400,7 @@ const Home = () => {
               </div>
               <h3 className="text-xl font-bold mb-3">Develop Skills</h3>
               <p className="text-gray-600">
-                Practice and improve your skills by helping others. Learn new abilities 
+                Practice and improve your skills by helping others. Learn new abilities
                 by connecting with skilled people in your community.
               </p>
             </div>
@@ -430,4 +430,4 @@ const Home = () => {
   );
 };
 
-export default Home; 
+export default Home;

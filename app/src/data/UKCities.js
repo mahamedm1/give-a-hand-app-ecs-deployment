@@ -34,4 +34,4 @@ const UKCities = [
   "York"
 ];
 
-export default UKCities; 
+export default UKCities;

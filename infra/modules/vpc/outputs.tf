@@ -23,5 +23,3 @@ output "nat_route_table_id" {
   description = "ID for the Route Table"
   value       = aws_route_table.nat[*].id
 }
-
-

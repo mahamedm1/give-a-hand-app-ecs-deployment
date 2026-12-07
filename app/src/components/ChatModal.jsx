@@ -22,7 +22,7 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
       const { data: auth } = await supabase.auth.getUser();
       if (auth?.user) {
         userIdRef.current = auth.user.id;
-        
+
         // Load both users' profile pictures from the database
         const { data: pics } = await supabase
           .from('users')
@@ -31,10 +31,10 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
         const picFor = (id) => pics?.find(p => p.id === id)?.profile_picture_url || null;
         setUserProfilePic(picFor(auth.user.id));
         setRecipientProfilePic(picFor(recipientId));
-        
+
         await fetchMessages(auth.user.id);
         subscribeToMessages(auth.user.id);
-        
+
         // Mark all messages from this recipient as read
         markMessagesAsRead(auth.user.id, recipientId);
       }
@@ -54,7 +54,7 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-  
+
   // Function to mark all messages from a sender as read
   const markMessagesAsRead = async (userId, senderId) => {
     try {
@@ -64,7 +64,7 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
         .eq('recipient_id', userId)
         .eq('sender_id', senderId)
         .eq('is_read', false);
-        
+
       if (error) {
         console.error('Error marking messages as read:', error);
       }
@@ -120,7 +120,7 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
           };
 
           setMessages((prev) => [...prev, enrichedMessage]);
-          
+
           // If the new message is from the recipient, mark it as read immediately
           if (payload.new.sender_id === recipientId && payload.new.recipient_id === userId) {
             markMessagesAsRead(userId, recipientId);
@@ -189,9 +189,9 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
                 {message.sender_id === recipientId && (
                   <div className="flex-shrink-0 mr-2">
                     {recipientProfilePic ? (
-                      <img 
-                        src={recipientProfilePic} 
-                        alt={recipientName} 
+                      <img
+                        src={recipientProfilePic}
+                        alt={recipientName}
                         className="w-8 h-8 rounded-full object-cover"
                         onError={(e) => {
                           e.target.style.display = 'none';
@@ -223,9 +223,9 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
                 {message.sender_id !== recipientId && (
                   <div className="flex-shrink-0 ml-2">
                     {userProfilePic ? (
-                      <img 
-                        src={userProfilePic} 
-                        alt="You" 
+                      <img
+                        src={userProfilePic}
+                        alt="You"
                         className="w-8 h-8 rounded-full object-cover"
                         onError={(e) => {
                           e.target.style.display = 'none';
@@ -267,4 +267,3 @@ const ChatModal = ({ isOpen, onClose, recipientId, recipientName }) => {
 };
 
 export default ChatModal;
-

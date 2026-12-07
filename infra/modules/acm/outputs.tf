@@ -12,4 +12,3 @@ output "name_servers" {
   description = "Name server list"
   value       = aws_route53_zone.dev.name_servers
 }
-

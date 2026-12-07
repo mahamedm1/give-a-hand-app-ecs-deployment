@@ -33,4 +33,4 @@ function UserSearchBar({ className }) {
   );
 }
 
-export default UserSearchBar; 
+export default UserSearchBar;

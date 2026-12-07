@@ -8,10 +8,10 @@ export default {
     extend: {
       colors: {
         primary: '#DD8E45', // Orange
-        secondary: '#F0F4FF', // Light blue 
+        secondary: '#F0F4FF', // Light blue
         dark: '#1A1F36', // Dark color for text
       },
     },
   },
   plugins: [],
-} 
+}

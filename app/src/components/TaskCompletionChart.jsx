@@ -30,17 +30,17 @@ function TaskCompletionChart({ userId }) {
   ];
 
   const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
-  
+
   // Colors for the pie chart
   const COLORS = ['#16a34a', '#f97316', '#dc2626'];
 
   useEffect(() => {
     async function fetchAnalyticsData() {
       if (!userId) return;
-      
+
       try {
         setLoading(true);
-        
+
         // Calculate the start and end dates for the selected month
         const startDate = new Date(selectedYear, selectedMonth, 1).toISOString();
         const endDate = new Date(selectedYear, selectedMonth + 1, 0).toISOString();
@@ -79,14 +79,14 @@ function TaskCompletionChart({ userId }) {
           .gte('created_at', sixMonthsAgoStr);
 
         if (trendsError) throw trendsError;
-        
+
         // 4. Fetch task swap data for the same period
         const { data: swapRequestsData, error: swapError } = await supabase
           .from('task_swaps')
           .select('status, created_at, sender_id, recipient_id')
           .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
           .gte('created_at', sixMonthsAgoStr);
-        
+
         if (swapError) throw swapError;
 
         // Process daily completions data
@@ -99,7 +99,7 @@ function TaskCompletionChart({ userId }) {
         // Format daily data
         const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
         const formattedDailyData = [];
-        
+
         for (let i = 1; i <= daysInMonth; i++) {
           formattedDailyData.push({
             day: i,
@@ -128,11 +128,11 @@ function TaskCompletionChart({ userId }) {
 
         // Process trends data
         const monthlyData = {};
-        
+
         trendsRequestsData?.forEach(request => {
           const date = new Date(request.created_at);
           const monthYear = `${date.getFullYear()}-${date.getMonth()}`;
-          
+
           if (!monthlyData[monthYear]) {
             monthlyData[monthYear] = {
               month: `${months[date.getMonth()].substring(0, 3)} ${date.getFullYear().toString().substring(2)}`,
@@ -146,16 +146,16 @@ function TaskCompletionChart({ userId }) {
               swaps_total: 0
             };
           }
-          
+
           monthlyData[monthYear][request.status]++;
           monthlyData[monthYear].total++;
         });
-        
+
         // Process swap requests data
         swapRequestsData?.forEach(swap => {
           const date = new Date(swap.created_at);
           const monthYear = `${date.getFullYear()}-${date.getMonth()}`;
-          
+
           if (!monthlyData[monthYear]) {
             monthlyData[monthYear] = {
               month: `${months[date.getMonth()].substring(0, 3)} ${date.getFullYear().toString().substring(2)}`,
@@ -168,12 +168,12 @@ function TaskCompletionChart({ userId }) {
               swaps_total: 0
             };
           }
-          
+
           // Track accepted/rejected status
           if (swap.status === 'accepted' || swap.status === 'rejected') {
             monthlyData[monthYear][`swaps_${swap.status}`]++;
           }
-          
+
           monthlyData[monthYear].swaps_total++;
         });
 
@@ -261,11 +261,11 @@ function TaskCompletionChart({ userId }) {
               <YAxis allowDecimals={false} />
               <Tooltip formatter={(value) => [`${value} task(s)`, 'Completed']} />
               <Legend />
-              <Bar 
-                dataKey="count" 
-                name="Tasks Completed" 
-                fill="#f97316" 
-                barSize={20} 
+              <Bar
+                dataKey="count"
+                name="Tasks Completed"
+                fill="#f97316"
+                barSize={20}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -331,7 +331,7 @@ function TaskCompletionChart({ userId }) {
                 type="monotone"
                 dataKey="swaps_total"
                 name="Total Task Swaps"
-                stroke="#8b5cf6" 
+                stroke="#8b5cf6"
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
               />
@@ -385,4 +385,4 @@ function TaskCompletionChart({ userId }) {
   );
 }
 
-export default TaskCompletionChart; 
+export default TaskCompletionChart;

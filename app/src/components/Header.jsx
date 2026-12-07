@@ -21,7 +21,7 @@ const Header = () => {
     if (location.pathname === '/inbox' && unreadCount > 0) {
       setUnreadCount(0);
     }
-    
+
     // Clear swap notifications when on swap-requests page
     if (location.pathname === '/swap-requests' && pendingSwapsCount > 0) {
       setPendingSwapsCount(0);
@@ -76,7 +76,7 @@ const Header = () => {
       window.removeEventListener('profile-picture-updated', handlePictureUpdated);
     };
   }, []);
-  
+
   // Function to fetch unread message count
   const fetchUnreadCount = async (userId) => {
     try {
@@ -85,17 +85,17 @@ const Header = () => {
         .select('*', { count: 'exact' })
         .eq('recipient_id', userId)
         .eq('is_read', false);
-        
+
       if (error) throw error;
       setUnreadCount(count || 0);
-      
-     
+
+
       subscribeToMessages(userId);
     } catch (err) {
       console.error('Error fetching unread count:', err);
     }
   };
-  
+
   // Function to fetch pending swaps count
   const fetchPendingSwapsCount = async (userId) => {
     try {
@@ -104,17 +104,17 @@ const Header = () => {
         .select('*', { count: 'exact' })
         .eq('recipient_id', userId)
         .eq('status', 'pending');
-        
+
       if (error) throw error;
       setPendingSwapsCount(count || 0);
-      
+
       // Subscribe to swap updates
       subscribeToSwaps(userId);
     } catch (err) {
       console.error('Error fetching pending swaps count:', err);
     }
   };
-  
+
   // Subscribe to new messages
   const subscribeToMessages = (userId) => {
     const channel = supabase
@@ -141,7 +141,7 @@ const Header = () => {
 
     return channel;
   };
-  
+
   // Subscribe to swap updates
   const subscribeToSwaps = (userId) => {
     const channel = supabase
@@ -182,7 +182,7 @@ const Header = () => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      
+
       // Redirect to homepage after successful logout
       navigate('/');
     } catch (error) {
@@ -276,9 +276,9 @@ const Header = () => {
                 </Link>
                 <Link to="/profile">
                   {userProfile?.profile_picture_url ? (
-                    <img 
-                      src={userProfile.profile_picture_url} 
-                      alt="Profile" 
+                    <img
+                      src={userProfile.profile_picture_url}
+                      alt="Profile"
                       className="w-10 h-10 rounded-full object-cover border-2 border-orange-500"
                       onError={(e) => {
                         console.log("Failed to load profile image in header");
@@ -287,7 +287,7 @@ const Header = () => {
                       }}
                     />
                   ) : null}
-                  <FaUserCircle 
+                  <FaUserCircle
                     className={`w-10 h-10 text-gray-600 hover:text-orange-500 ${userProfile?.profile_picture_url ? 'hidden' : ''}`}
                   />
                 </Link>
@@ -319,4 +319,4 @@ const Header = () => {
   );
 };
 
-export default Header; 
+export default Header;

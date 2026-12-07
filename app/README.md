@@ -27,7 +27,7 @@ Before you begin, ensure you have the following installed:
 
 - [VS Code](https://code.visualstudio.com) - Code editor
 - [Node.js](https://nodejs.org/) (v16 or newer)
-- [npm](https://www.npmjs.com/) - (It comes with Node.js) 
+- [npm](https://www.npmjs.com/) - (It comes with Node.js)
 - [Vite](https://vitejs.dev/) - (install it globally with npm install -g vite)
 ##  Installation
 
@@ -107,6 +107,3 @@ Highlights top contributors based on task completions.
 - During registration, a verification link will be sent to your email.
 - Click the link to automatically log in.
 - Make sure your local server is running (localhost) when opening the link, or it won't work.
-
-
-

@@ -48,7 +48,7 @@ function UserSearch() {
         setLoading(false);
       }
     }
-    
+
     searchUsers();
   }, [query]);
 
@@ -56,9 +56,9 @@ function UserSearch() {
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-2xl font-bold mb-6">Find Users</h1>
-        
+
         <UserSearchBar className="mb-8" />
-        
+
         {!loading && !error && (
           <h2 className="text-lg font-medium mb-4">
             {query
@@ -66,7 +66,7 @@ function UserSearch() {
               : `All users (${users.length})`}
           </h2>
         )}
-        
+
         {loading ? (
           <div className="flex justify-center py-8">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-orange-500"></div>
@@ -78,16 +78,16 @@ function UserSearch() {
         ) : (
           <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {users.map(user => (
-              <Link 
-                key={user.id} 
+              <Link
+                key={user.id}
                 to={`/users/${user.id}`}
                 className="border rounded-lg p-4 bg-white hover:shadow-md transition flex items-center gap-4"
               >
                 <div className="flex-shrink-0">
                   {user.profile_picture_url ? (
-                    <img 
-                      src={user.profile_picture_url} 
-                      alt={user.display_name || 'User'} 
+                    <img
+                      src={user.profile_picture_url}
+                      alt={user.display_name || 'User'}
                       className="w-16 h-16 rounded-full object-cover"
                     />
                   ) : (
@@ -114,10 +114,10 @@ function UserSearch() {
             ))}
           </div>
         )}
-        
+
       </div>
     </div>
   );
 }
 
-export default UserSearch; 
+export default UserSearch;

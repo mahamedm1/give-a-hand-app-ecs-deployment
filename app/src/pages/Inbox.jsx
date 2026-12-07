@@ -82,7 +82,7 @@ function Inbox() {
     };
 
     fetchMessages();
-    
+
     // Set up subscription for new messages
     const userId = currentUser?.id;
     if (userId) {
@@ -100,26 +100,26 @@ function Inbox() {
             if (payload.new) {
               // Highlight the new message
               setHighlightedMessageId(payload.new.id);
-              
+
               // Remove highlight after 5 seconds
               setTimeout(() => {
                 setHighlightedMessageId(null);
               }, 5000);
-              
+
               // Fetch user info for the new message
               const { data: userData } = await supabase
                 .from('users')
                 .select('id, display_name, profile_picture_url')
                 .eq('id', payload.new.sender_id)
                 .single();
-                
+
               // Update messages state with new message
               setMessages(prevMessages => {
                 // Check if we already have a message from this sender
                 const existingMsgIndex = prevMessages.findIndex(
                   msg => msg.sender_id === payload.new.sender_id || msg.recipient_id === payload.new.sender_id
                 );
-                
+
                 if (existingMsgIndex >= 0) {
                   // Update the existing message
                   const updatedMessages = [...prevMessages];
@@ -151,7 +151,7 @@ function Inbox() {
           }
         )
         .subscribe();
-        
+
       return () => {
         supabase.removeChannel(channel);
       };
@@ -161,7 +161,7 @@ function Inbox() {
   const handleOpenChat = async (msg) => {
     setChatRecipient(msg.otherUser);
     setShowChatModal(true);
-    
+
     // If the message is unread and the current user is the recipient, mark it as read
     if (!msg.is_read && msg.recipient_id === currentUser?.id) {
       try {
@@ -169,7 +169,7 @@ function Inbox() {
           .from('messages')
           .update({ is_read: true })
           .eq('id', msg.id);
-        
+
         if (!error) {
           // Update local state
           setMessages(prevMessages =>
@@ -190,9 +190,9 @@ function Inbox() {
         .from('messages')
         .delete()
         .eq('id', messageId);
-      
+
       if (error) throw error;
-      
+
       // Remove the message from the state
       setMessages(prev => prev.filter(msg => msg.id !== messageId));
     } catch (err) {
@@ -215,7 +215,7 @@ function Inbox() {
             {messages.map((msg) => {
               const isUnread = !msg.is_read && msg.recipient_id === currentUser?.id;
               const isHighlighted = msg.id === highlightedMessageId;
-              
+
               return (
                 <div
                   key={msg.id}
@@ -255,7 +255,7 @@ function Inbox() {
                     ) : (
                       <FaEnvelopeOpen className="text-gray-400" />
                     )}
-                    <button 
+                    <button
                       onClick={(e) => {
                         e.stopPropagation();
                         const isConfirmed = window.confirm("Are you sure you want to delete this message?");

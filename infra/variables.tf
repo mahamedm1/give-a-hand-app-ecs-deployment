@@ -62,4 +62,3 @@ variable "image_tag" {
   type        = string
   description = "Tag of the Docker image in ECR to deploy"
 }
-

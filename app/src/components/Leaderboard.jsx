@@ -17,7 +17,7 @@ const Leaderboard = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Define date range based on selected timeRange
       let startDate = null;
       if (timeRange === 'monthly') {
@@ -29,7 +29,7 @@ const Leaderboard = () => {
         date.setDate(date.getDate() - 7);
         startDate = date.toISOString();
       }
-      
+
       // Get completed tasks counts, grouped by user
       let query = supabase
         .from('task_completion_requests')
@@ -39,38 +39,38 @@ const Leaderboard = () => {
         `)
         .eq('status', 'accepted')
         .select('requester_id');
-      
+
       // Add date filter if a specific time range is selected
       if (startDate) {
         query = query.gte('created_at', startDate);
       }
-      
+
       const { data: completionData, error: completionError } = await query;
-      
+
       if (completionError) throw completionError;
-      
+
       // Count tasks completed by each user
       const userCounts = {};
       completionData.forEach(item => {
         userCounts[item.requester_id] = (userCounts[item.requester_id] || 0) + 1;
       });
-      
+
       // Get user profiles for those in the counts
       const userIds = Object.keys(userCounts);
-      
+
       if (userIds.length === 0) {
         setUsers([]);
         setLoading(false);
         return;
       }
-      
+
       const { data: userData, error: userError } = await supabase
         .from('users')
         .select('id, display_name, profile_picture_url')
         .in('id', userIds);
-      
+
       if (userError) throw userError;
-      
+
       // Combine the data
       const leaderboardData = userData.map(user => ({
         id: user.id,
@@ -80,7 +80,7 @@ const Leaderboard = () => {
       }))
       .sort((a, b) => b.task_count - a.task_count) // Sort by task count
       .slice(0, 10); // Only take top 10
-      
+
       setUsers(leaderboardData);
     } catch (err) {
       console.error('Error fetching leaderboard data:', err);
@@ -123,7 +123,7 @@ const Leaderboard = () => {
           <FaCrown className="mr-2" /> Task Champions Leaderboard
         </h2>
       </div>
-      
+
       <div className="p-4">
         {/* Time Range Selector */}
         <div className="flex flex-wrap gap-2 mb-4">
@@ -158,13 +158,13 @@ const Leaderboard = () => {
             This Week
           </button>
         </div>
-        
+
         {error && (
           <div className="p-4 text-center text-red-500">
             <p>{error}</p>
           </div>
         )}
-        
+
         {loading ? (
           <div className="p-6 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mx-auto"></div>
@@ -206,7 +206,7 @@ const Leaderboard = () => {
                     </div>
                   </div>
                 )}
-                
+
                 {/* First Place - Champion */}
                 {users[0] && (
                   <div className="flex flex-col items-center order-1 md:order-2 transform scale-110">
@@ -235,7 +235,7 @@ const Leaderboard = () => {
                     </div>
                   </div>
                 )}
-                
+
                 {/* Third Place */}
                 {users[2] && (
                   <div className="flex flex-col items-center order-3">
@@ -266,7 +266,7 @@ const Leaderboard = () => {
                 )}
               </div>
             )}
-            
+
             {/* Rank List */}
             <div className="mt-4">
               <table className="min-w-full divide-y divide-gray-200">
@@ -329,4 +329,4 @@ const Leaderboard = () => {
   );
 };
 
-export default Leaderboard; 
+export default Leaderboard;

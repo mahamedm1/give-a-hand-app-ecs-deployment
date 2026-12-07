@@ -12,21 +12,21 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    
+
     if (!currentUser) {
       setError('You must be logged in to leave a review');
       return;
     }
-    
+
     if (rating === 0) {
       setError('Please select a rating');
       return;
     }
-    
+
     try {
       setLoading(true);
       setError(null);
-      
+
       const { data, error: submitError } = await supabase
         .from('user_reviews')
         .insert({
@@ -37,7 +37,7 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
           task_id: taskId || null
         })
         .select();
-        
+
       if (submitError) {
         // Check if it's a duplicate review error
         if (submitError.code === '23505') {
@@ -66,8 +66,8 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
       <div className="bg-green-50 p-4 rounded-lg border border-green-200 text-green-800">
         <p className="font-medium">Thank you for your review!</p>
         <p className="text-sm mt-1">Your feedback helps the community.</p>
-        <button 
-          onClick={() => setSuccess(false)} 
+        <button
+          onClick={() => setSuccess(false)}
           className="mt-2 text-sm text-green-700 hover:text-green-900"
         >
           Write another review
@@ -79,13 +79,13 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
   return (
     <div className="bg-white p-4 rounded-lg shadow">
       <h3 className="text-lg font-medium mb-3">Leave a Review</h3>
-      
+
       {error && (
         <div className="bg-red-50 p-3 rounded mb-3 text-red-800 text-sm">
           {error}
         </div>
       )}
-      
+
       <form onSubmit={handleSubmitReview}>
         <div className="mb-4">
           <p className="mb-2 text-gray-700">Rating</p>
@@ -109,7 +109,7 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
             })}
           </div>
         </div>
-        
+
         <div className="mb-4">
           <label htmlFor="comment" className="block mb-2 text-gray-700">
             Comment (optional)
@@ -123,7 +123,7 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
             placeholder="Share your experience working with this user..."
           ></textarea>
         </div>
-        
+
         <button
           type="submit"
           disabled={loading}
@@ -138,5 +138,4 @@ function ReviewForm({ targetUserId, taskId, onReviewSubmitted, currentUser }) {
   );
 }
 
-export default ReviewForm; 
-
+export default ReviewForm;

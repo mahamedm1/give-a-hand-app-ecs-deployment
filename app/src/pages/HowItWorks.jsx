@@ -43,7 +43,7 @@ const HowItWorks = () => {
 
   return (
     <div className="min-h-screen">
-    
+
       <section className="bg-primary bg-opacity-10 py-20">
         <div className="container text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-6">How Give a Hand Works</h1>
@@ -82,7 +82,7 @@ const HowItWorks = () => {
           <div className="text-center mb-16">
             <h2 className="text-3xl font-bold mb-4">The Value of Task Exchange</h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              
+
             </p>
           </div>
 
@@ -114,9 +114,9 @@ const HowItWorks = () => {
         </div>
       </section>
 
-      
+
     </div>
   );
 };
 
-export default HowItWorks; 
+export default HowItWorks;
