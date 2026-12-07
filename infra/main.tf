@@ -43,6 +43,8 @@ module "alb" {
   target_group_name = local.target_group_name
 
   certificate_arn = module.acm.acm_certificate_arn
+  zone_id         = module.acm.zone_id
+  domain_name     = var.domain_name
 }
 
 module "acm" {

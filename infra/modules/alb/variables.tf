@@ -27,3 +27,13 @@ variable "certificate_arn" {
   type        = string
   description = "ARN for the ACM validated certificate"
 }
+
+variable "zone_id" {
+  type        = string
+  description = "ID of the Route 53 hosted zone"
+}
+
+variable "domain_name" {
+  type        = string
+  description = "Domain name that points to the ALB"
+}
