@@ -17,6 +17,7 @@ locals {
   task_definition_family   = "${var.project_name}-task"
   task_definition_name     = "${var.project_name}-container"
   service_name             = "${var.project_name}-service"
+  log_group_name           = "/ecs/${var.project_name}"
   public_subnet_names = [
     for az in var.availability_zones : "${var.project_name}-public-subnet-${az}"
   ]

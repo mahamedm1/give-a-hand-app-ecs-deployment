@@ -63,3 +63,7 @@ variable "security_groups" {
   description = "List of security group IDs associated with the ECS tasks"
 }
 
+variable "log_group_name" {
+  type        = string
+  description = "Name of the CloudWatch log group for container logs"
+}

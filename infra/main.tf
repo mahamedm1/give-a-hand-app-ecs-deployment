@@ -78,6 +78,7 @@ module "ecs" {
   target_group_arn               = module.alb.target_group_arn
   security_groups                = [module.security_groups.ecs_security_group_id]
   subnet_ids                     = module.vpc.private_subnet_ids
+  log_group_name                 = local.log_group_name
 
   depends_on = [module.alb]
 }

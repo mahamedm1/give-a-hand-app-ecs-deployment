@@ -1,3 +1,5 @@
+data "aws_region" "current" {}
+
 resource "aws_ecs_cluster" "cluster" {
   name = var.ecs_cluster_name
 
@@ -8,6 +10,15 @@ resource "aws_ecs_cluster" "cluster" {
 
   tags = {
     Name = var.ecs_cluster_name
+  }
+}
+
+resource "aws_cloudwatch_log_group" "ecs" {
+  name              = var.log_group_name
+  retention_in_days = 7
+
+  tags = {
+    Name = var.log_group_name
   }
 }
 
@@ -28,6 +39,14 @@ resource "aws_ecs_task_definition" "task" {
           containerPort = var.task_definition_container_port
         }
       ]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          awslogs-group         = aws_cloudwatch_log_group.ecs.name
+          awslogs-region        = data.aws_region.current.region
+          awslogs-stream-prefix = "ecs"
+        }
+      }
     }
   ])
 
@@ -57,3 +76,4 @@ resource "aws_ecs_service" "ecs" {
   }
 
 }
+
