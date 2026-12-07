@@ -58,3 +58,9 @@ variable "nat_route_table_name" {
   type        = string
   description = "Name for the NAT Route Table"
 }
+
+variable "elastic_ip_name" {
+  type        = string
+  description = "Name for the Elastic IP"
+}
+

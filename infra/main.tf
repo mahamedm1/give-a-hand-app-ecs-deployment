@@ -16,6 +16,7 @@ module "vpc" {
 
   igw_name                 = local.igw_name
   nat_gateway_name         = local.nat_gateway_name
+  elastic_ip_name          = local.elastic_ip_name
   default_route_table_name = local.default_route_table_name
   nat_route_table_name     = local.nat_route_table_name
 }

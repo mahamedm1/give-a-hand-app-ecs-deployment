@@ -2,6 +2,7 @@ locals {
   vpc_name                 = "${var.project_name}-vpc"
   igw_name                 = "${var.project_name}-internet-gateway"
   nat_gateway_name         = "${var.project_name}-nat-gateway"
+  elastic_ip_name          = "${var.project_name}-elastic-ip"
   default_route_table_name = "${var.project_name}-route-table"
   nat_route_table_name     = "${var.project_name}-route-table"
   role_name                = "${var.project_name}-execution-role"
