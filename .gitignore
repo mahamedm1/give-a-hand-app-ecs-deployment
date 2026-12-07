@@ -36,3 +36,6 @@ dist-ssr
 .terraform.tfstate.lock.info
 crash.log
 crash.*.log
+
+
+infra/modules/**/.terraform.lock.hcl
