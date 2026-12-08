@@ -1,4 +1,5 @@
 resource "aws_ecr_repository" "main" {
+  # checkov:skip=CKV_AWS_136:default encryption is enough
   name                 = var.ecr_name
   image_tag_mutability = "IMMUTABLE"
   image_scanning_configuration {

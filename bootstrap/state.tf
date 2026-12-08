@@ -1,4 +1,9 @@
 resource "aws_s3_bucket" "s3" {
+  # checkov:skip=CKV_AWS_145:already encrypted with AES256
+  # checkov:skip=CKV2_AWS_62:event notifications not needed
+  # checkov:skip=CKV2_AWS_61:state files are small, versioning is enough
+  # checkov:skip=CKV_AWS_144:replication not needed, cost
+  # checkov:skip=CKV_AWS_18:access logs not needed, cost
   bucket = var.bucket_name
 
   lifecycle {
