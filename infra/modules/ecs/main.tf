@@ -14,6 +14,8 @@ resource "aws_ecs_cluster" "cluster" {
 }
 
 resource "aws_cloudwatch_log_group" "ecs" {
+  # checkov:skip=CKV_AWS_338:7 days is enough, keeps cost down
+  # checkov:skip=CKV_AWS_158:using default encryption
   name              = var.log_group_name
   retention_in_days = 7
 
@@ -23,6 +25,7 @@ resource "aws_cloudwatch_log_group" "ecs" {
 }
 
 resource "aws_ecs_task_definition" "task" {
+  # checkov:skip=CKV_AWS_336:nginx needs to write to cache and pid paths
   family                   = var.task_definition_family
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"

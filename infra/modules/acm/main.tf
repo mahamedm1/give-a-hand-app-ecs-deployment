@@ -12,6 +12,8 @@ resource "aws_acm_certificate" "certificate" {
 }
 
 resource "aws_route53_zone" "dev" {
+  # checkov:skip=CKV2_AWS_39:not needed
+  # checkov:skip=CKV2_AWS_38:would need DS record set up in Cloudflare
   name = var.domain_name
 
   tags = {

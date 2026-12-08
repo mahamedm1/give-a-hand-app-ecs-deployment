@@ -1,18 +1,15 @@
 resource "aws_lb" "alb" {
+  # checkov:skip=CKV_AWS_150:off so the infra can be destroyed
+  # checkov:skip=CKV_AWS_91:access logs not needed for development, saves cost
+  # checkov:skip=CKV2_AWS_28:no WAF for development, saves cost
   name               = var.alb_name
   internal           = false
   load_balancer_type = "application"
   security_groups    = [var.alb_sg_id]
   subnets            = var.public_subnet_ids
 
-
+  drop_invalid_header_fields = true
   enable_deletion_protection = false
-
-  /* access_logs {
-    bucket  = aws_s3_bucket.lb_logs.id
-    prefix  = "aws-alb"
-    enabled = true
-  }*/
 
   tags = {
     Name = var.alb_name
@@ -20,6 +17,7 @@ resource "aws_lb" "alb" {
 }
 
 resource "aws_lb_target_group" "tg" {
+  # checkov:skip=CKV_AWS_378:TLS ends at the ALB, traffic to tasks stays inside the VPC
   name        = var.target_group_name
   port        = 80
   protocol    = "HTTP"
@@ -37,18 +35,34 @@ resource "aws_lb_target_group" "tg" {
     unhealthy_threshold = 3
     matcher             = "200"
   }
-
 }
 
 resource "aws_lb_listener" "alb" {
   load_balancer_arn = aws_lb.alb.arn
   port              = "443"
   protocol          = "HTTPS"
-  ssl_policy        = "ELBSecurityPolicy-2016-08"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   certificate_arn   = var.certificate_arn
+
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.tg.arn
+  }
+}
+
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type = "redirect"
+
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
   }
 }
 

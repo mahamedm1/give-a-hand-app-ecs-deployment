@@ -1,9 +1,14 @@
 resource "aws_vpc" "main" {
+  # checkov:skip=CKV2_AWS_11:flow logs not needed for development, cost effective
   cidr_block = var.vpc_cidr_block
 
   tags = {
     Name = var.vpc_name
   }
+}
+
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
 }
 
 resource "aws_subnet" "public" {
