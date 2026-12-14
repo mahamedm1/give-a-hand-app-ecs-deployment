@@ -31,6 +31,7 @@ dist-ssr
 *.tfstate
 *.tfstate.*
 *.tfvars
+!infra/terraform.tfvars
 *.tfplan
 *.tfvars.json
 .terraform.tfstate.lock.info
