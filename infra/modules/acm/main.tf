@@ -34,3 +34,8 @@ resource "aws_acm_certificate_validation" "validation" {
   certificate_arn         = aws_acm_certificate.certificate.arn
   validation_record_fqdns = [aws_route53_record.dns.fqdn]
 }
+
+moved {
+  from = aws_route53_record.validation
+  to   = aws_route53_record.dns
+}
