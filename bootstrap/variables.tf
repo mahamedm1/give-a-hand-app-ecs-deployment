@@ -13,9 +13,9 @@ variable "project_name" {
   description = "Project name used to scope IAM permissions"
 }
 
-variable "github_repository" {
+variable "github_oidc_subject_prefix" {
   type        = string
-  description = "GitHub repo allowed to take the role "
+  description = "GitHub OIDC sub prefix for the repo (immutable format with user and repo IDs)"
 }
 
 variable "github_role_name" {
