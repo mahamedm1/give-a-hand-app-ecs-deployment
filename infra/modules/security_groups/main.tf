@@ -18,6 +18,16 @@ resource "aws_vpc_security_group_ingress_rule" "https" {
   to_port           = 443
 }
 
+resource "aws_vpc_security_group_ingress_rule" "http" {
+  # checkov:skip=CKV_AWS_260:port 80 only redirects to HTTPS
+  description       = "HTTP from internet, redirected to HTTPS"
+  security_group_id = aws_security_group.alb.id
+  cidr_ipv4         = var.https_cidr
+  from_port         = 80
+  ip_protocol       = "tcp"
+  to_port           = 80
+}
+
 resource "aws_vpc_security_group_egress_rule" "alb" {
   description       = "ALB outbound"
   security_group_id = aws_security_group.alb.id
