@@ -22,3 +22,13 @@ variable "github_role_name" {
   type        = string
   description = "Name of the IAM role GitHub Actions uses"
 }
+
+variable "domain_name" {
+  type        = string
+  description = "Domain for the Route 53 hosted zone"
+}
+
+variable "hosted_zone_id" {
+  type        = string
+  description = "ID of the existing Route 53 zone to import into bootstrap"
+}

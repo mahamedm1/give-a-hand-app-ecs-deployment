@@ -50,8 +50,6 @@ module "acm" {
   domain_name          = var.domain_name
   validation_method    = var.validation_method
   acm_certificate_name = local.certificate_name
-
-  zone_name = local.zone_name
 }
 
 module "iam" {

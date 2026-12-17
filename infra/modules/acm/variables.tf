@@ -12,8 +12,3 @@ variable "validation_method" {
   type        = string
   description = "Method to validate ACM certificate"
 }
-
-variable "zone_name" {
-  type        = string
-  description = "Name of Route53 zone"
-}
