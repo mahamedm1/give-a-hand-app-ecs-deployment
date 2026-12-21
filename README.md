@@ -14,18 +14,7 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[User] -->|DNS| CF[Cloudflare]
-    CF -->|NS delegation| R53[Route 53]
-    U -->|HTTPS 443| ALB[ALB<br/>public subnets]
-    U -.->|HTTP 80 → 301| ALB
-    ALB -->|HTTP 80| ECS[ECS Fargate task<br/>nginx + React<br/>private subnets]
-    ECS -->|outbound| NAT[NAT gateway] --> IGW[Internet gateway]
-    ECS -->|browser calls| SB[(Supabase)]
-    ECS -->|logs| CW[CloudWatch]
-    ECR[ECR] -.->|image pull| ECS
-```
+![Architecture diagram](screenshots/Architecture%20Diagram.drawio.svg)
 
 - The ALB is the only public entry point. Tasks run in private subnets across two availability zones.
 - HTTPS ends at the ALB (ACM certificate). Port 80 only redirects to HTTPS.
