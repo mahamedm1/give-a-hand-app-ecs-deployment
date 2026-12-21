@@ -27,6 +27,10 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 - [What I Learned](#what-i-learned)
 - [Future Improvements](#future-improvements)
 
+Give a Hand is a community app where people post small tasks they need help with and swap skills with others nearby. It has chat, reviews and community groups, with Supabase for auth and data.
+
+This repo runs it on AWS: containerised with Docker, deployed to ECS Fargate across two availability zones, built with Terraform, and shipped by GitHub Actions with security scanning and no stored AWS keys.
+
 ## Architecture
 
 ![Architecture diagram](screenshots/Architecture%20Diagram.drawio.svg)
