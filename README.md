@@ -144,7 +144,15 @@ Before:
 
 After (refreshing pages on the live site):
 
-[ Watch the fix](screenshots/video.mp4%20(2).mp4)
+
+
+https://github.com/user-attachments/assets/4a0bbb3c-1ed3-42ff-a0e6-59c571b95570
+
+
+
+
+
+
 
 
 **2. Trivy blocked the image**
