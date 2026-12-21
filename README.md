@@ -8,12 +8,15 @@
 ![Trivy](https://img.shields.io/badge/Scan-Trivy-1904DA)
 ![Checkov](https://img.shields.io/badge/Scan-Checkov-4C1)
 
-A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform and deployed through GitHub Actions.
+Give a Hand is a community app where people post small tasks they need help with and swap skills with others nearby. It has chat, reviews and community groups, with Supabase for auth and data.
 
-<!-- ✏️ YOUR WORDS: 2–3 lines. What the app does, and what you set out to learn. -->
+This repo runs it on AWS: containerised with Docker, deployed to ECS Fargate across two availability zones, built with Terraform, and shipped by GitHub Actions with security scanning and no stored AWS keys.
+
+**Live:** [app.giveahand.uk](https://app.giveahand.uk) (only while deployed. Infra is destroyed when not in use to save cost.)
 
 ## Contents
 
+- [Why ECS Fargate](#why-ecs-fargate)
 - [Architecture](#architecture)
 - [Design Decisions](#design-decisions)
 - [CI/CD](#cicd)
@@ -22,10 +25,17 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 - [Cost](#cost)
 - [Screenshots](#screenshots)
 - [Problems I Fixed](#problems-i-fixed)
+- [How I Worked](#how-i-worked)
 - [Project Structure](#project-structure)
-- [How to Deploy](#how-to-deploy)
+- [Getting Started](#getting-started)
 - [What I Learned](#what-i-learned)
 - [Future Improvements](#future-improvements)
+
+## Why ECS Fargate
+
+The app is a static React build, so Vercel or Netlify could host it for free. But they hide the parts I wanted to learn: networking, load balancing, IAM, DNS and TLS.
+
+Fargate runs containers without me managing servers, while I still control all of those. EC2 would mean patching instances, and EKS is overkill for one service.
 
 ## Architecture
 
@@ -34,6 +44,7 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 - The ALB is the only public entry point. Two tasks run in private subnets, one in each availability zone.
 - HTTPS ends at the ALB (ACM certificate). Port 80 only redirects to HTTPS.
 - Tasks pull images and send logs through a single NAT gateway.
+- Route 53 points `app.giveahand.uk` at the ALB. The domain is registered on Cloudflare, which delegates DNS to Route 53.
 
 ## Design Decisions
 
@@ -47,6 +58,7 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 | Bootstrap | Separate folder for state bucket, ECR, OIDC role, DNS zone | Everything in `infra/` | Destroying infra keeps images and DNS | One extra manual `apply` |
 | CI auth | GitHub OIDC | Access keys in secrets | No long-lived keys | More setup |
 | Image tags | Commit SHA, immutable | `latest` | Every deploy traces to a commit | More tags (lifecycle policy keeps 10) |
+| Modules | One module per area (vpc, alb, ecs, iam, acm, security_groups) | One big file, or a module per resource | Easy to find things, still readable | More files to wire together |
 
 ## CI/CD
 
@@ -57,10 +69,20 @@ A React app deployed to AWS ECS Fargate. Infrastructure is built with Terraform 
 | `deploy.yml` | Merge to `main`, or manual | Build → scan → push to ECR → `terraform apply` → `/health` check |
 | `destroy.yml` | Manual only, must type `destroy` | `terraform destroy` on `infra/` |
 
-Deploy flow:
+The CI workflows only check. Deploy is the only one that changes AWS.
 
 ```
-commit SHA → docker build → Trivy → ECR :<sha> → terraform apply -var image_tag=<sha> → curl /health
+commit SHA
+    ↓
+docker build → Trivy scan
+    ↓
+ECR :<sha>
+    ↓
+terraform plan → apply (-var image_tag=<sha>)
+    ↓
+ECS rolling deploy
+    ↓
+curl https://app.giveahand.uk/health
 ```
 
 Trivy runs in both CI and deploy. CI catches problems before merging. Deploy scans the exact image going to ECR, so a vulnerability published after CI passed still gets caught, and infra-only changes (which skip App CI) are scanned too.
@@ -73,6 +95,8 @@ Trivy runs in both CI and deploy. CI catches problems before merging. Deploy sca
 - pre-commit runs `fmt`, `validate`, TFLint and private key detection before each commit.
 - State bucket: encrypted, versioned, public access blocked, `prevent_destroy`.
 - ECS tasks only accept traffic from the ALB security group.
+- ALB uses a TLS 1.2+ policy and drops invalid headers.
+- Every taggable resource has a `Name` tag, so it's easy to identify in the console.
 
 ## Monitoring
 
@@ -142,6 +166,18 @@ The ALB had a port 80 listener that redirects to HTTPS, but its security group o
 
 Sign-up verification worked, but the link redirected to `localhost:5173`, so users saw an error. Supabase's Site URL was still the dev address. Changed it to the live domain and added it to the allowed redirect URLs.
 
+## How I Worked
+
+- Ran the app in Docker locally first, then built the infra with Terraform.
+- Every change went through the same loop:
+
+```
+branch → pre-commit → PR → CI checks → merge → deploy → verify in AWS
+```
+
+- Read every `terraform plan` before applying, looking for anything being destroyed or replaced that shouldn't be.
+- Kept PRs small (one fix or feature each), so it was easy to see what broke and roll back.
+
 ## Project Structure
 
 ```
@@ -156,13 +192,36 @@ Sign-up verification worked, but the link redirected to `localhost:5173`, so use
 └── .tflint.hcl
 ```
 
-## How to Deploy
+## Getting Started
 
-1. `terraform -chdir=bootstrap apply` (once, from your machine)
-2. Point the domain's NS records at the Route 53 name servers
-3. Add GitHub secrets: `AWS_ROLE_ARN`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
-4. Merge to `main`, or run **Deploy** manually
-5. Run **Destroy** when finished
+**Prerequisites:** Git, Docker, Terraform 1.10+, AWS CLI, an AWS account, a Supabase project.
+
+**Run locally**
+
+```bash
+docker build -t give-a-hand \
+  --build-arg VITE_SUPABASE_URL=<your-url> \
+  --build-arg VITE_SUPABASE_ANON_KEY=<your-anon-key> \
+  app
+docker run --rm -p 8080:80 give-a-hand
+```
+
+Open `http://localhost:8080`. Health check: `http://localhost:8080/health`.
+
+**Enable pre-commit**
+
+```bash
+pre-commit install
+```
+
+**Deploy to AWS**
+
+1. Set your own values in `bootstrap/terraform.tfvars` and `infra/terraform.tfvars`, and the bucket name in `infra/backend.tf`
+2. `terraform -chdir=bootstrap init && terraform -chdir=bootstrap apply` (once, from your machine)
+3. Point the domain's NS records at the Route 53 name servers
+4. Add GitHub secrets: `AWS_ROLE_ARN`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+5. Merge to `main`, or run **Deploy** manually
+6. Run **Destroy** when finished
 
 ## What I Learned
 
@@ -173,9 +232,6 @@ Sign-up verification worked, but the link redirected to `localhost:5173`, so use
 
 ## Future Improvements
 
-- Move Supabase values to SSM Parameter Store
-- Tighter IAM for the GitHub role instead of `PowerUserAccess`
 - CloudWatch alarms with email alerts
-- Non-root container and read-only root filesystem
-- Code splitting (the JS bundle is ~1.1 MB)
-- Fix the 9 React `useEffect` lint warnings
+- ECS Service Auto Scaling based on CPU
+- Move Supabase values to SSM Parameter Store
