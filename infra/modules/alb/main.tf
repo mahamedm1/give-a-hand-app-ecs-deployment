@@ -35,6 +35,10 @@ resource "aws_lb_target_group" "tg" {
     unhealthy_threshold = 3
     matcher             = "200"
   }
+
+  tags = {
+    Name = var.target_group_name
+  }
 }
 
 resource "aws_lb_listener" "alb" {
@@ -47,6 +51,10 @@ resource "aws_lb_listener" "alb" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.tg.arn
+  }
+
+  tags = {
+    Name = "${var.alb_name}-https-listener"
   }
 }
 
@@ -63,6 +71,10 @@ resource "aws_lb_listener" "http" {
       protocol    = "HTTPS"
       status_code = "HTTP_301"
     }
+  }
+
+  tags = {
+    Name = "${var.alb_name}-http-listener"
   }
 }
 
