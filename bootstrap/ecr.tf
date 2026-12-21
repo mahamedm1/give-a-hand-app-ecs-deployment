@@ -5,6 +5,10 @@ resource "aws_ecr_repository" "main" {
   image_scanning_configuration {
     scan_on_push = true
   }
+
+  tags = {
+    Name = var.ecr_name
+  }
 }
 resource "aws_ecr_lifecycle_policy" "main" {
   repository = aws_ecr_repository.main.name

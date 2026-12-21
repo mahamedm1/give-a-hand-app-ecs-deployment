@@ -78,4 +78,7 @@ resource "aws_ecs_service" "ecs" {
     subnets          = var.subnet_ids
   }
 
+  tags = {
+    Name = var.service_name
+  }
 }

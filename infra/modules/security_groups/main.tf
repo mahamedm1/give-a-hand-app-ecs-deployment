@@ -16,6 +16,10 @@ resource "aws_vpc_security_group_ingress_rule" "https" {
   from_port         = 443
   ip_protocol       = "tcp"
   to_port           = 443
+
+  tags = {
+    Name = "${var.alb_sg_name}-https-in"
+  }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "http" {
@@ -26,6 +30,10 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
   from_port         = 80
   ip_protocol       = "tcp"
   to_port           = 80
+
+  tags = {
+    Name = "${var.alb_sg_name}-http-in"
+  }
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb" {
@@ -33,6 +41,10 @@ resource "aws_vpc_security_group_egress_rule" "alb" {
   security_group_id = aws_security_group.alb.id
   cidr_ipv4         = var.egress_cidr
   ip_protocol       = "-1"
+
+  tags = {
+    Name = "${var.alb_sg_name}-all-out"
+  }
 }
 
 resource "aws_security_group" "ecs" {
@@ -54,6 +66,10 @@ resource "aws_vpc_security_group_ingress_rule" "ecs" {
   from_port                    = 80
   ip_protocol                  = "tcp"
   to_port                      = 80
+
+  tags = {
+    Name = "${var.ecs_sg_name}-http-from-alb"
+  }
 }
 
 resource "aws_vpc_security_group_egress_rule" "ecs" {
@@ -61,4 +77,8 @@ resource "aws_vpc_security_group_egress_rule" "ecs" {
   security_group_id = aws_security_group.ecs.id
   cidr_ipv4         = var.egress_cidr
   ip_protocol       = "-1"
+
+  tags = {
+    Name = "${var.ecs_sg_name}-all-out"
+  }
 }
