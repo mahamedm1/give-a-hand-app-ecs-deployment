@@ -144,7 +144,7 @@ Before:
 
 After (refreshing pages on the live site):
 
-<!-- On GitHub: edit README, delete this comment, drag Video.mp4 here. Keep the link on its own line. -->
+[ Watch the fix](screenshots/video.mp4%20(2).mp4)
 
 
 **2. Trivy blocked the image**
