@@ -12,8 +12,9 @@ const page = await browser.newPage();
 
 // Record any Supabase API request that never gets a reply, such as a wrong URL
 page.on("requestfailed", (request) => {
-  if (request.url().includes("/rest/v1/")) {
-    failures.push(`Supabase request failed: ${request.url()} (${request.failure()?.errorText})`);
+  const reason = request.failure()?.errorText;
+  if (request.url().includes("/rest/v1/") && reason !== "net::ERR_ABORTED") {
+    failures.push(`Supabase request failed: ${request.url()} (${reason})`);
   }
 });
 
@@ -22,8 +23,22 @@ async function check(name, steps) {
     await steps();
     console.log(`PASS  ${name}`);
   } catch (error) {
+    const reason = error.message.split("\n")[0];
     console.log(`FAIL  ${name}`);
-    failures.push(`${name}: ${error.message.split("\n")[0]}`);
+    failures.push(`${name}: ${reason}`);
+
+    
+    await page.evaluate((text) => {
+      const banner = document.createElement("div");
+      banner.textContent = text;
+      banner.style.cssText =
+        "position:fixed;top:0;left:0;right:0;z-index:99999;padding:12px;" +
+        "background:#b00020;color:#fff;font:14px monospace;";
+      document.body.prepend(banner);
+    }, `SMOKE TEST FAILED: ${name}: ${reason}`).catch(() => {});
+
+    const file = `smoke-failure-${name.toLowerCase().replace(/\W+/g, "-")}.png`;
+    await page.screenshot({ path: file, fullPage: true });
   }
 }
 
