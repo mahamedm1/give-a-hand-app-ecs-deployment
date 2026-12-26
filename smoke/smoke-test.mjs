@@ -10,7 +10,7 @@ const failures = [];
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-// Record any Supabase API request that never gets a reply, such as a wrong URL
+// Record any Supabase API request that never gets a reply, like a wrong URL
 page.on("requestfailed", (request) => {
   const reason = request.failure()?.errorText;
   if (request.url().includes("/rest/v1/") && reason !== "net::ERR_ABORTED") {
