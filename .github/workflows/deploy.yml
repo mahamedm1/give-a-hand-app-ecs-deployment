@@ -3,9 +3,11 @@ name: Deploy
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "screenshots/**"
+    paths:
+      - "app/**"
+      - "infra/**"
+      - "smoke/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -95,11 +97,53 @@ jobs:
     needs: terraform-deploy
     runs-on: ubuntu-latest
     steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Log in to AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Wait for ECS to be stable
+        run: |
+          aws ecs wait services-stable \
+            --cluster give-a-hand-cluster \
+            --services give-a-hand-service
+
       - name: Check /health
         run: |
           curl --fail --silent --show-error \
             --retry 30 --retry-delay 10 --retry-all-errors \
             ${{ env.APP_URL }}/health
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: smoke/package-lock.json
+
+      - name: Install Playwright
+        working-directory: smoke
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run smoke test
+        id: smoke
+        working-directory: smoke
+        env:
+          APP_URL: ${{ env.APP_URL }}
+        run: node smoke-test.mjs
+
+      - name: Upload failure screenshot
+        if: failure() && steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure
+          path: smoke/smoke-failure.png
 
       - name: Job summary
         if: always()
@@ -108,4 +152,5 @@ jobs:
           echo "- Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- Image tag: \`${{ env.IMAGE_TAG }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- URL: ${{ env.APP_URL }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Health check: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Smoke test: ${{ steps.smoke.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Post-deploy check: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
