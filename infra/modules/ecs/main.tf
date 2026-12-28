@@ -68,7 +68,19 @@ resource "aws_ecs_service" "ecs" {
   deployment_configuration {
     strategy             = "BLUE_GREEN"
     bake_time_in_minutes = 5
+
+    lifecycle_hook {
+      target_type      = "PAUSE"
+      lifecycle_stages = ["POST_TEST_TRAFFIC_SHIFT"]
+
+      timeout_configuration {
+        action             = "ROLLBACK"
+        timeout_in_minutes = 15
+      }
+    }
   }
+
+
 
 
   load_balancer {

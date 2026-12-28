@@ -64,6 +64,21 @@ jobs:
       - name: Terraform apply
         run: terraform apply -input=false tfplan
 
+      - name: Wait for ECS to pause
+        id: pause
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/wait-for-pause.sh"
+
+      - name: Approve the rollback
+        if: steps.pause.outputs.hook != ''
+        env:
+          DEPLOYMENT: ${{ steps.pause.outputs.deployment }}
+          HOOK: ${{ steps.pause.outputs.hook }}
+        run: |
+          aws ecs continue-service-deployment \
+            --service-deployment-arn "$DEPLOYMENT" \
+            --hook-id "$HOOK" \
+            --action CONTINUE
+
       - name: Wait for ECS to be stable
         run: |
           aws ecs wait services-stable \

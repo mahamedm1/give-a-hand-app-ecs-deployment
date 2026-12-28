@@ -106,17 +106,9 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Wait for ECS to be stable
-        run: |
-          aws ecs wait services-stable \
-            --cluster give-a-hand-cluster \
-            --services give-a-hand-service
-
-      - name: Check /health
-        run: |
-          curl --fail --silent --show-error \
-            --retry 30 --retry-delay 10 --retry-all-errors \
-            ${{ env.APP_URL }}/health
+      - name: Wait for ECS to pause
+        id: pause
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/wait-for-pause.sh"
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -135,7 +127,7 @@ jobs:
         id: smoke
         working-directory: smoke
         env:
-          APP_URL: ${{ env.APP_URL }}
+          APP_URL: ${{ env.APP_URL }}:8443
         run: node smoke-test.mjs
 
       - name: Upload failure screenshot
@@ -144,6 +136,40 @@ jobs:
         with:
           name: smoke-failure
           path: smoke/smoke-failure.png
+
+      - name: Approve the new version
+        if: success() && steps.pause.outputs.hook != ''
+        env:
+          DEPLOYMENT: ${{ steps.pause.outputs.deployment }}
+          HOOK: ${{ steps.pause.outputs.hook }}
+        run: |
+          aws ecs continue-service-deployment \
+            --service-deployment-arn "$DEPLOYMENT" \
+            --hook-id "$HOOK" \
+            --action CONTINUE
+
+      - name: Reject the new version
+        if: failure() && steps.pause.outputs.hook != ''
+        env:
+          DEPLOYMENT: ${{ steps.pause.outputs.deployment }}
+          HOOK: ${{ steps.pause.outputs.hook }}
+        run: |
+          aws ecs continue-service-deployment \
+            --service-deployment-arn "$DEPLOYMENT" \
+            --hook-id "$HOOK" \
+            --action ROLLBACK
+
+      - name: Wait for ECS to be stable
+        run: |
+          aws ecs wait services-stable \
+            --cluster give-a-hand-cluster \
+            --services give-a-hand-service
+
+      - name: Check /health
+        run: |
+          curl --fail --silent --show-error \
+            --retry 30 --retry-delay 10 --retry-all-errors \
+            ${{ env.APP_URL }}/health
 
       - name: Job summary
         if: always()
