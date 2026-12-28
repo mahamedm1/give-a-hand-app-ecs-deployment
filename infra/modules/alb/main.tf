@@ -62,6 +62,38 @@ resource "aws_lb_listener" "alb" {
   }
 }
 
+resource "aws_lb_listener_rule" "production" {
+  listener_arn = aws_lb_listener.alb.arn
+  priority     = 1
+
+  condition {
+    path_pattern {
+      values = ["/*"]
+    }
+  }
+
+  action {
+    type = "forward"
+
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.tg[1].arn
+        weight = 0
+      }
+      target_group {
+        arn    = aws_lb_target_group.tg[0].arn
+        weight = 100
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+
+}
+
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.alb.arn
   port              = 80
