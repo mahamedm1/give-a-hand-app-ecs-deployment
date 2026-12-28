@@ -53,8 +53,9 @@ module "acm" {
 }
 
 module "iam" {
-  source    = "./modules/iam"
-  role_name = local.role_name
+  source                   = "./modules/iam"
+  role_name                = local.role_name
+  infrastructure_role_name = local.infrastructure_role_name
 }
 
 module "ecs" {
