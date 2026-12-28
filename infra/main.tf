@@ -75,8 +75,12 @@ module "ecs" {
   security_groups                = [module.security_groups.ecs_security_group_id]
   subnet_ids                     = module.vpc.private_subnet_ids
   log_group_name                 = local.log_group_name
+  alternate_target_group_arn     = module.alb.target_group_arns[1]
+  production_listener_rule_arn   = module.alb.production_listener_rule_arn
+  test_listener_rule_arn         = module.alb.test_listener_rule_arn
+  infrastructure_role_arn        = module.iam.infrastructure_role_arn
 
-  depends_on = [module.alb]
+  depends_on = [module.alb, module.iam]
 }
 
 
