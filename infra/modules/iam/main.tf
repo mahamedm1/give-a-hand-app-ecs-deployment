@@ -46,6 +46,6 @@ resource "aws_iam_role" "ecs_infrastructure" {
 }
 
 resource "aws_iam_role_policy_attachment" "test" {
-  role       = aws_iam_role.main.name
+  role       = aws_iam_role.ecs_infrastructure.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForLoadBalancers"
 }
