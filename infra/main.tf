@@ -37,7 +37,7 @@ module "alb" {
   alb_sg_id         = module.security_groups.alb_security_group_id
   public_subnet_ids = module.vpc.public_subnet_ids
 
-  target_group_name = local.target_group_name
+  target_group_names = local.target_group_names
 
   certificate_arn = module.acm.acm_certificate_arn
   zone_id         = module.acm.zone_id
@@ -70,7 +70,7 @@ module "ecs" {
   execution_role_arn             = module.iam.execution_role_arn
   service_name                   = local.service_name
   service_desired_count          = var.service_desired_count
-  target_group_arn               = module.alb.target_group_arn
+  target_group_arn               = module.alb.target_group_arns[0]
   security_groups                = [module.security_groups.ecs_security_group_id]
   subnet_ids                     = module.vpc.private_subnet_ids
   log_group_name                 = local.log_group_name

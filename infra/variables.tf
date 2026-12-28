@@ -62,3 +62,8 @@ variable "image_tag" {
   type        = string
   description = "Tag of the Docker image in ECR to deploy"
 }
+
+variable "target_group_names" {
+  type        = list(string)
+  description = "Names of Target Group"
+}

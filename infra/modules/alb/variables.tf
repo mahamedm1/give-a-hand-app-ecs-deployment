@@ -18,9 +18,9 @@ variable "public_subnet_ids" {
   description = "ID of the subnets"
 }
 
-variable "target_group_name" {
-  type        = string
-  description = "Name of Target Group"
+variable "target_group_names" {
+  type        = list(string)
+  description = "Names of Target Group"
 }
 
 variable "certificate_arn" {

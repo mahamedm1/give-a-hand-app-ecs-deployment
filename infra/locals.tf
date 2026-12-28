@@ -10,19 +10,23 @@ locals {
   ecs_sg_name              = "${var.project_name}-ecs-sg"
   ecr_name                 = "${var.project_name}-ecr-repo"
   alb_name                 = "${var.project_name}-ecs-alb"
-  target_group_name        = "${var.project_name}-target-group"
   certificate_name         = "${var.project_name}-acm-certificate"
   ecs_cluster_name         = "${var.project_name}-cluster"
   task_definition_family   = "${var.project_name}-task"
   task_definition_name     = "${var.project_name}-container"
   service_name             = "${var.project_name}-service"
   log_group_name           = "/ecs/${var.project_name}"
+
   public_subnet_names = [
     for az in var.availability_zones : "${var.project_name}-public-subnet-${az}"
   ]
 
   private_subnet_names = [
     for az in var.availability_zones : "${var.project_name}-private-subnet-${az}"
+  ]
+
+  target_group_names = [
+    for tg in var.target_group_names : "${var.project_name}-target-group-${tg}"
   ]
 
 }

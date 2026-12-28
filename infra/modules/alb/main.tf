@@ -18,7 +18,9 @@ resource "aws_lb" "alb" {
 
 resource "aws_lb_target_group" "tg" {
   # checkov:skip=CKV_AWS_378:TLS ends at the ALB, traffic to tasks stays inside the VPC
-  name        = var.target_group_name
+  count = length(var.target_group_names)
+
+  name        = var.target_group_names[count.index]
   port        = 80
   protocol    = "HTTP"
   target_type = "ip"
@@ -39,7 +41,7 @@ resource "aws_lb_target_group" "tg" {
   }
 
   tags = {
-    Name = var.target_group_name
+    Name = var.target_group_names[count.index]
   }
 }
 
@@ -52,7 +54,7 @@ resource "aws_lb_listener" "alb" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.tg.arn
+    target_group_arn = aws_lb_target_group.tg[0].arn
   }
 
   tags = {

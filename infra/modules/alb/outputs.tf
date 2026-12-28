@@ -3,7 +3,7 @@ output "alb_dns_name" {
   value       = aws_lb.alb.dns_name
 }
 
-output "target_group_arn" {
-  description = "ARN for the Target Group"
-  value       = aws_lb_target_group.tg.arn
+output "target_group_arns" {
+  description = "ARN's for the Target Group"
+  value       = aws_lb_target_group.tg[*].arn
 }
