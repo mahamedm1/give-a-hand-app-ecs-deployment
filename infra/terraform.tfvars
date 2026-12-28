@@ -20,3 +20,6 @@ task_definition_cpu            = "256"
 task_definition_memory         = "512"
 task_definition_container_port = 80
 service_desired_count          = 2
+
+# Target Groups
+target_group_names = ["a", "b"]

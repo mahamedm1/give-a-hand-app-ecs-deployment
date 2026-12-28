@@ -18,7 +18,9 @@ resource "aws_lb" "alb" {
 
 resource "aws_lb_target_group" "tg" {
   # checkov:skip=CKV_AWS_378:TLS ends at the ALB, traffic to tasks stays inside the VPC
-  name        = var.target_group_name
+  count = length(var.target_group_names)
+
+  name        = var.target_group_names[count.index]
   port        = 80
   protocol    = "HTTP"
   target_type = "ip"
@@ -39,7 +41,7 @@ resource "aws_lb_target_group" "tg" {
   }
 
   tags = {
-    Name = var.target_group_name
+    Name = var.target_group_names[count.index]
   }
 }
 
@@ -52,12 +54,91 @@ resource "aws_lb_listener" "alb" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.tg.arn
+    target_group_arn = aws_lb_target_group.tg[0].arn
   }
 
   tags = {
     Name = "${var.alb_name}-https-listener"
   }
+}
+
+resource "aws_lb_listener_rule" "production" {
+  listener_arn = aws_lb_listener.alb.arn
+  priority     = 1
+
+  condition {
+    path_pattern {
+      values = ["/*"]
+    }
+  }
+
+  action {
+    type = "forward"
+
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.tg[1].arn
+        weight = 0
+      }
+      target_group {
+        arn    = aws_lb_target_group.tg[0].arn
+        weight = 100
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+
+}
+
+resource "aws_lb_listener" "test" {
+  load_balancer_arn = aws_lb.alb.arn
+  port              = "8443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.tg[1].arn
+  }
+
+  tags = {
+    Name = "${var.alb_name}-https-8443-listener"
+  }
+}
+
+resource "aws_lb_listener_rule" "test" {
+  listener_arn = aws_lb_listener.test.arn
+  priority     = 1
+
+  condition {
+    path_pattern {
+      values = ["/*"]
+    }
+  }
+
+  action {
+    type = "forward"
+
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.tg[0].arn
+        weight = 0
+      }
+      target_group {
+        arn    = aws_lb_target_group.tg[1].arn
+        weight = 100
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+
 }
 
 resource "aws_lb_listener" "http" {

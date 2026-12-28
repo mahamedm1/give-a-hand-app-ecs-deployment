@@ -67,3 +67,23 @@ variable "log_group_name" {
   type        = string
   description = "Name of the CloudWatch log group for container logs"
 }
+
+variable "alternate_target_group_arn" {
+  type        = string
+  description = "ARN of the second target group for blue-green"
+}
+
+variable "production_listener_rule_arn" {
+  type        = string
+  description = "ARN of the 443 listener rule"
+}
+
+variable "test_listener_rule_arn" {
+  type        = string
+  description = "ARN of the 8443 listener rule"
+}
+
+variable "infrastructure_role_arn" {
+  type        = string
+  description = "ARN of the role ECS uses to edit the load balancer rules"
+}

@@ -65,12 +65,25 @@ resource "aws_ecs_service" "ecs" {
   desired_count   = var.service_desired_count
   launch_type     = "FARGATE"
 
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = 5
+  }
+
 
   load_balancer {
     target_group_arn = var.target_group_arn
     container_name   = var.task_definition_name
     container_port   = var.task_definition_container_port
+
+    advanced_configuration {
+      alternate_target_group_arn = var.alternate_target_group_arn
+      production_listener_rule   = var.production_listener_rule_arn
+      test_listener_rule         = var.test_listener_rule_arn
+      role_arn                   = var.infrastructure_role_arn
+    }
   }
+
 
   network_configuration {
     assign_public_ip = false
