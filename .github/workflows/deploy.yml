@@ -159,11 +159,11 @@ jobs:
             --hook-id "$HOOK" \
             --action ROLLBACK
 
-      - name: Wait for ECS to be stable
-        run: |
-          aws ecs wait services-stable \
-            --cluster give-a-hand-cluster \
-            --services give-a-hand-service
+      - name: Check the new version went live
+        if: success() && steps.pause.outputs.deployment != ''
+        env:
+          DEPLOYMENT: ${{ steps.pause.outputs.deployment }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/check-deployment.sh"
 
       - name: Check /health
         run: |
