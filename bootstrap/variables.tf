@@ -32,3 +32,9 @@ variable "hosted_zone_id" {
   type        = string
   description = "ID of the existing Route 53 zone to import into bootstrap"
 }
+
+variable "alert_email" {
+  type        = string
+  description = "Email address that receives alarm notifications"
+  sensitive   = true
+}
