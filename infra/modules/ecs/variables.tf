@@ -87,3 +87,8 @@ variable "infrastructure_role_arn" {
   type        = string
   description = "ARN of the role ECS uses to edit the load balancer rules"
 }
+
+variable "alarm_name" {
+  description = "CloudWatch alarms that ECS watches during a deployment"
+  type        = list(string)
+}

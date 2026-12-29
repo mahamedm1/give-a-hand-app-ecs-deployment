@@ -79,11 +79,17 @@ module "ecs" {
   production_listener_rule_arn   = module.alb.production_listener_rule_arn
   test_listener_rule_arn         = module.alb.test_listener_rule_arn
   infrastructure_role_arn        = module.iam.infrastructure_role_arn
+  alarm_name                     = [module.monitoring.alarm_name]
 
   depends_on = [module.alb, module.iam]
 }
 
+module "monitoring" {
+  source = "./modules/monitoring"
 
+  alarm_name     = local.alb_5xx_alarm_name
+  alb_arn_suffix = module.alb.alb_arn_suffix
+}
 
 output "name_servers" {
   description = "Route 53 nameservers for Cloudflare delegation"

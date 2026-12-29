@@ -80,8 +80,11 @@ resource "aws_ecs_service" "ecs" {
     }
   }
 
-
-
+  alarms {
+    alarm_names = var.alarm_name
+    enable      = true
+    rollback    = true
+  }
 
   load_balancer {
     target_group_arn = var.target_group_arn

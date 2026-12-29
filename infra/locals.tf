@@ -6,6 +6,7 @@ locals {
   default_route_table_name = "${var.project_name}-route-table"
   nat_route_table_name     = "${var.project_name}-route-table"
   role_name                = "${var.project_name}-execution-role"
+  infrastructure_role_name = "${var.project_name}-ecs-infrastructure-role"
   alb_sg_name              = "${var.project_name}-alb-sg"
   ecs_sg_name              = "${var.project_name}-ecs-sg"
   ecr_name                 = "${var.project_name}-ecr-repo"
@@ -16,7 +17,9 @@ locals {
   task_definition_name     = "${var.project_name}-container"
   service_name             = "${var.project_name}-service"
   log_group_name           = "/ecs/${var.project_name}"
-  infrastructure_role_name = "${var.project_name}-ecs-infrastructure-role"
+  alb_5xx_alarm_name       = "${var.project_name}-alb-5xx"
+
+
 
   public_subnet_names = [
     for az in var.availability_zones : "${var.project_name}-public-subnet-${az}"
