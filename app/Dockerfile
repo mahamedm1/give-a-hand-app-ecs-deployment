@@ -22,6 +22,3 @@ RUN apk upgrade --no-cache
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Break test: Nginx stops itself after 3 minutes
-CMD ["sh", "-c", "(sleep 180 && nginx -s quit) & exec nginx -g 'daemon off;'"]
