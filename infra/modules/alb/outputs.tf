@@ -17,3 +17,8 @@ output "test_listener_rule_arn" {
   description = "ARN of the 8443 rule that sends the smoke test to the new version"
   value       = aws_lb_listener_rule.test.arn
 }
+
+output "alb_arn_suffix" {
+  description = "ARN suffix of the ALB, used by CloudWatch metrics"
+  value       = aws_lb.alb.arn_suffix
+}
