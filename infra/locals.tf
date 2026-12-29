@@ -18,6 +18,7 @@ locals {
   service_name             = "${var.project_name}-service"
   log_group_name           = "/ecs/${var.project_name}"
   alb_5xx_alarm_name       = "${var.project_name}-alb-5xx"
+  alerts_topic_name        = "${var.project_name}-alerts"
 
 
 

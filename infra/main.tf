@@ -87,8 +87,9 @@ module "ecs" {
 module "monitoring" {
   source = "./modules/monitoring"
 
-  alarm_name     = local.alb_5xx_alarm_name
-  alb_arn_suffix = module.alb.alb_arn_suffix
+  alarm_name       = local.alb_5xx_alarm_name
+  alb_arn_suffix   = module.alb.alb_arn_suffix
+  alerts_topic_arn = data.aws_sns_topic.alerts.arn
 }
 
 output "name_servers" {
