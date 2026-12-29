@@ -67,7 +67,7 @@ resource "aws_ecs_service" "ecs" {
 
   deployment_configuration {
     strategy             = "BLUE_GREEN"
-    bake_time_in_minutes = 5
+    bake_time_in_minutes = 7
 
     lifecycle_hook {
       target_type      = "PAUSE"
