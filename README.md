@@ -1,5 +1,7 @@
 # Give a Hand on AWS ECS Fargate
 
+**A community task-swapping app on AWS, with releases that roll themselves back when they break.**
+
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC)
 ![ECS](https://img.shields.io/badge/Compute-ECS%20Fargate-FF9900)
 ![Docker](https://img.shields.io/badge/Container-Docker-2496ED)
@@ -8,13 +10,22 @@
 ![Trivy](https://img.shields.io/badge/Scan-Trivy-1904DA)
 ![Checkov](https://img.shields.io/badge/Scan-Checkov-4C1)
 
-Give a Hand is a community app where people post small tasks they need help with and swap skills with others nearby. It has chat, reviews and community groups, with Supabase for auth and data.
+[Screenshots](#screenshots) · [Architecture](#architecture) · [Decisions](#design-decisions) · [Pipeline](#cicd) · [Testing](#testing) · [Security](#security) · [Cost](#cost) · [Run it](#getting-started)
 
-This repo runs it on AWS: containerised with Docker, deployed to ECS Fargate across two availability zones, built with Terraform, and shipped by GitHub Actions with security scanning and no stored AWS keys.
+Give a Hand is a community app where people post small tasks they need help with and swap skills with others nearby. This repo runs it on AWS ECS Fargate, built with Terraform and shipped by GitHub Actions.
 
-**Live:** [app.giveahand.uk](https://app.giveahand.uk) (only while deployed. Infra is destroyed when not in use to save cost.)
 
-## Contents
+
+https://github.com/user-attachments/assets/444d6d1b-2343-4247-95ff-c8c8e1ba2c88
+
+
+
+- **Bad releases roll back by themselves.** In a crash test, users were back on the good version about 3½ minutes after the first error.
+- **Checked before users see it.** Each release is smoke tested on a separate port, then users are moved over.
+- **No AWS keys stored in GitHub.** GitHub Actions logs in with OIDC.
+- **Rebuilt from nothing in about 6½ minutes.** Everything is in Terraform, and it's destroyed when not in use.
+
+**Live:** [app.giveahand.uk](https://app.giveahand.uk) (only while deployed)
 
 - [Why ECS Fargate](#why-ecs-fargate)
 - [Architecture](#architecture)
