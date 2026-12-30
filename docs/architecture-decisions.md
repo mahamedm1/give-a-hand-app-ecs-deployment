@@ -76,9 +76,9 @@ The old version also stays running for a while, so going back only means changin
 
 **Choice:** GitHub Actions logs in with OIDC and gets temporary credentials.
 
-**Why:** there are no access keys to leak or rotate, and the role only trusts this repo's `main` branch.
+**Why:** there are no access keys to leak or rotate, and the role only trusts this repo's `main` branch. It only has the permissions the pipeline uses, based on the calls CloudTrail recorded during real runs.
 
-**What it costs:** more to set up. The role also uses `PowerUserAccess`, which is wider than it needs. Narrowing it is on the list of [future improvements](../README.md#future-improvements).
+**What it costs:** more to set up. If the pipeline starts using a new AWS service, I have to add its permissions in `bootstrap/` first, or the deploy fails.
 
 ## Image tags
 
