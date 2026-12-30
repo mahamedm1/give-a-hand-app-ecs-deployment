@@ -151,6 +151,8 @@ The app is destroyed when it isn't needed. `bootstrap/` stays up for pennies.
 
 React Router handles pages in the browser, but on a refresh Nginx looks for a real file with that name. Only `index.html` exists. Adding `try_files $uri $uri/ /index.html;` sends unknown paths to the app.
 
+Before, running the container on my machine:
+
 ![404 before the fix](screenshots/404%20error%20.png)
 
 After, refreshing pages on the live site:
