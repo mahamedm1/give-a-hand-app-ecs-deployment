@@ -31,6 +31,16 @@ Rollback uses an image that's already in ECR, so there's nothing to build. It ch
 
 It also rebuilds the whole environment if it has been destroyed.
 
+## Destroy
+
+Removes everything in `infra/`, so nothing is billed while the app isn't needed. It takes about 4 minutes and only runs if you type `destroy`.
+
+| Removed | Kept |
+| --- | --- |
+| Load balancer, NAT gateway, ECS, VPC, certificate, alarm | State bucket, images in ECR, OIDC role, DNS zone, alert topic and email subscription |
+
+What's kept lives in `bootstrap/`, which this workflow never touches. To bring the app back, run **Deploy**, or run **Rollback** with the SHA of an image that's still in ECR.
+
 ## Scripts
 
 ### [`wait-for-pause.sh`](../scripts/wait-for-pause.sh)
