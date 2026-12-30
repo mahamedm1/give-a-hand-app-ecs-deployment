@@ -115,6 +115,7 @@ Timelines, evidence and what changed after each one are in [docs/testing.md](doc
 ## Security
 
 - GitHub Actions logs in with OIDC. The role only trusts this repo's `main` branch.
+- The pipeline role only has the permissions it uses, and can't change its own.
 - Trivy blocks images with HIGH or CRITICAL vulnerabilities that have a fix.
 - Checkov and TFLint run on every Terraform change. Skipped checks have a reason next to them.
 - pre-commit runs `fmt`, `validate`, TFLint and private key detection before each commit.
@@ -240,8 +241,11 @@ pre-commit install
 6. Merge to `main`, or run **Deploy** by hand.
 7. Run **Destroy** when you're finished.
 
+**8. The pipeline could make itself admin**
+
+The pipeline role could attach any policy to any role named `give-a-hand-*`, and its own name matched. AWS's policy simulator confirmed it could give itself admin. I limited it to the two roles and two policies the app needs, then replaced `PowerUserAccess` with a policy based on the calls CloudTrail recorded. Deploy, Rollback and Destroy all passed with the new permissions. [PR 45](https://github.com/mahamedm1/give-a-hand-app-ecs-deployment/pull/45)
+
 ## Future Improvements
 
-- Replace the pipeline role's `PowerUserAccess` with only the permissions it uses
 - Scale the number of tasks on CPU with ECS Service Auto Scaling
 - Turn on ALB access logs, to see which requests failed
