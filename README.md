@@ -22,26 +22,27 @@ https://github.com/user-attachments/assets/444d6d1b-2343-4247-95ff-c8c8e1ba2c88
 
 - **Bad releases roll back by themselves.** In a crash test, users were back on the good version about 3½ minutes after the first error.
 - **Checked before users see it.** Each release is smoke tested on a separate port, then users are moved over.
+- **New releases reach users in about 4½ minutes**, then AWS watches them for 7 more before removing the old version.
 - **No AWS keys stored in GitHub.** GitHub Actions logs in with OIDC.
-- **Rebuilt from nothing in about 6½ minutes.** Everything is in Terraform, and it's destroyed when not in use.
+- **The whole environment comes back in about 6½ minutes after being destroyed.** Everything is in Terraform, so it only runs when it's needed.
 
 **Live:** [app.giveahand.uk](https://app.giveahand.uk) (only while deployed)
 
-- [Why ECS Fargate](#why-ecs-fargate)
-- [Architecture](#architecture)
-- [Design Decisions](#design-decisions)
-- [CI/CD](#cicd)
-- [Security](#security)
-- [Monitoring](#monitoring)
-- [Cost](#cost)
-- [Screenshots](#screenshots)
-- [Problems I Fixed](#problems-i-fixed)
-- [How I Worked](#how-i-worked)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [What I Learned](#what-i-learned)
-- [Future Improvements](#future-improvements)
+## Screenshots
 
+| The app | A deploy: test, approve, check |
+|:---:|:---:|
+| ![Homepage](screenshots/homepage.png) | ![Deploy steps](screenshots/deploy-success.png) |
+
+**A crashing release, rolled back automatically**
+
+| Users on the broken version | Moved back to the good one |
+|:---:|:---:|
+| ![443 sending users to group a](screenshots/443-on-crash-version.png) | ![443 sending users back to group b](screenshots/443-back-on-good-version.png) |
+
+| The alarm email | Rollback, rebuilding from nothing |
+|:---:|:---:|
+| ![Alarm email](screenshots/sns-notif.png) | ![Rollback steps](screenshots/rollback-success.png) |
 ## Why ECS Fargate
 
 The app is a static React build, so Vercel or Netlify could host it for free. But they hide the parts I wanted to learn: networking, load balancing, IAM, DNS and TLS.
