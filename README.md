@@ -182,6 +182,21 @@ The ALB had a listener to redirect port 80, but its security group only allowed 
 
 Supabase's Site URL was still the development address. Changing it to the live domain fixed the links.
 
+## How I Worked
+
+Every change went through the same steps:
+
+```
+ticket → branch → commit → pull request → checks pass → merge → deploy → verify in AWS
+```
+
+- **Tickets:** bigger pieces of work started as a GitHub issue, with a "done when" list I ticked off as each part was proven. [Example](https://github.com/mahamedm1/give-a-hand-app-ecs-deployment/issues/37)
+- **Branches:** named for the kind of work, such as `feat/`, `fix/`, `docs/` and `test/`.
+- **Commits:** the same prefixes, with a message that says what changed, such as `fix: fail the deploy when ECS rolls back`.
+- **Pull requests:** kept small and focused, so it was easy to see what broke and undo it. Checks run on each one that touches the app or Terraform.
+- **Plans:** I read the Terraform plan for anything being replaced or destroyed that shouldn't be.
+- **Break tests:** each deliberate break had its own pull request, then a revert, so the history shows what was broken and when it was fixed.
+
 ## Project Structure
 
 | Folder | What's in it |
