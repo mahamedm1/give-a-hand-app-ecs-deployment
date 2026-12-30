@@ -36,9 +36,11 @@ resource "aws_iam_role" "github_actions" {
   }
 }
 
-resource "aws_iam_role_policy_attachment" "power_user" {
-  role       = aws_iam_role.github_actions.name
-  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+locals {
+  app_role_arns = [
+    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.project_name}-execution-role",
+    "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.project_name}-ecs-infrastructure-role",
+  ]
 }
 
 resource "aws_iam_role_policy" "manage_project_roles" {
@@ -49,6 +51,7 @@ resource "aws_iam_role_policy" "manage_project_roles" {
     Version = "2012-10-17"
     Statement = [
       {
+        Sid    = "ManageAppRoles"
         Effect = "Allow"
         Action = [
           "iam:CreateRole",
@@ -58,12 +61,34 @@ resource "aws_iam_role_policy" "manage_project_roles" {
           "iam:UntagRole",
           "iam:ListRolePolicies",
           "iam:ListAttachedRolePolicies",
-          "iam:ListInstanceProfilesForRole",
-          "iam:AttachRolePolicy",
-          "iam:DetachRolePolicy",
-          "iam:PassRole"
+          "iam:ListInstanceProfilesForRole"
         ]
-        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.project_name}-*"
+        Resource = local.app_role_arns
+      },
+      {
+        Sid      = "AttachOnlyTheseTwoPolicies"
+        Effect   = "Allow"
+        Action   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+        Resource = local.app_role_arns
+        Condition = {
+          ArnEquals = {
+            "iam:PolicyARN" = [
+              "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+              "arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForLoadBalancers"
+            ]
+          }
+        }
+      },
+      {
+        Sid      = "HandRolesOnlyToECS"
+        Effect   = "Allow"
+        Action   = "iam:PassRole"
+        Resource = local.app_role_arns
+        Condition = {
+          StringEquals = {
+            "iam:PassedToService" = ["ecs-tasks.amazonaws.com", "ecs.amazonaws.com"]
+          }
+        }
       }
     ]
   })
