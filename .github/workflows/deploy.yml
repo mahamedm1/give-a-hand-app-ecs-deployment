@@ -135,7 +135,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure
-          path: smoke/smoke-failure.png
+          path: smoke/smoke-failure*.png
 
       - name: Approve the new version
         if: success() && steps.pause.outputs.hook != ''
