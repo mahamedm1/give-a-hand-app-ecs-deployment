@@ -143,6 +143,8 @@ Rough cost if left running 24/7 in eu-west-2:
 | Other (logs, Route 53, ECR, S3) | $3 |
 | **Total** | **$90** |
 
+During a blue-green release, task cost briefly doubles while both versions run.
+
 The app is destroyed when it isn't needed. `bootstrap/` stays up for pennies.
 
 ## Problems I Fixed
