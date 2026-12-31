@@ -181,9 +181,10 @@ The first CI run found 13 HIGH vulnerabilities in the `nginx:alpine` base image,
 
 The ALB had a listener to redirect port 80, but its security group only allowed 443. Adding a port 80 rule fixed it.
 
-**7. Sign-up emails linked to localhost**
+**7. The pipeline could make itself admin**
 
-Supabase's Site URL was still the development address. Changing it to the live domain fixed the links.
+The pipeline role could attach any policy to any role named `give-a-hand-*`, and its own name matched. AWS's policy simulator confirmed it could give itself admin. I limited it to the two roles and two policies the app needs, then replaced `PowerUserAccess` with a policy based on the calls CloudTrail recorded. Deploy, Rollback and Destroy all passed with the new permissions. [PR 45](https://github.com/mahamedm1/give-a-hand-app-ecs-deployment/pull/45)
+
 
 ## How I Worked
 
@@ -242,10 +243,6 @@ pre-commit install
 5. Add the GitHub secrets `AWS_ROLE_ARN`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 6. Merge to `main`, or run **Deploy** by hand.
 7. Run **Destroy** when you're finished.
-
-**8. The pipeline could make itself admin**
-
-The pipeline role could attach any policy to any role named `give-a-hand-*`, and its own name matched. AWS's policy simulator confirmed it could give itself admin. I limited it to the two roles and two policies the app needs, then replaced `PowerUserAccess` with a policy based on the calls CloudTrail recorded. Deploy, Rollback and Destroy all passed with the new permissions. [PR 45](https://github.com/mahamedm1/give-a-hand-app-ecs-deployment/pull/45)
 
 ## Future Improvements
 
